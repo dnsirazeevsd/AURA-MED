@@ -10,6 +10,11 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'always',
   compressHTML: true,
+  server: {
+    host: '0.0.0.0',
+    port: 4321,
+    allowedHosts: true,
+  },
   image: {
     service: {
       entrypoint: 'astro/assets/services/sharp',
