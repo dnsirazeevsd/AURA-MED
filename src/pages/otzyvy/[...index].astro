@@ -1,0 +1,169 @@
+---
+import BookingBand from '../../components/BookingBand.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getSiteData } from '../../utils/data';
+import { formatDateRu, typograf } from '../../utils/format';
+
+export async function getStaticPaths() {
+  const { reviews } = await getSiteData();
+  if (reviews.length === 0) {
+    return [];
+  }
+  return [{ params: { index: undefined } }];
+}
+
+const { reviews, directions } = await getSiteData();
+---
+
+<BaseLayout
+  title="Отзывы пациентов"
+  description="Впечатления пациентов о приёмах и уходе в клинике AURA MED."
+>
+  <section class="section" data-reviews-filter-root aria-labelledby="reviews-page-heading">
+    <div class="container">
+      <Breadcrumbs items={[{ label: 'Отзывы' }]} />
+
+      <div class="rev-page__head">
+        <div>
+          <p class="eyebrow">Обратная связь</p>
+          <h1 id="reviews-page-heading" class="heading-1">
+            Отзывы <em>пациентов</em>
+          </h1>
+        </div>
+        <div class="rev-pills" role="group" aria-label="Фильтр по направлению">
+          <button
+            type="button"
+            class="rev-pill is-active"
+            aria-pressed="true"
+            data-rev-dir="all"
+          >
+            Все отзывы
+          </button>
+          {
+            directions.map((dir) => (
+              <button
+                type="button"
+                class="rev-pill"
+                aria-pressed="false"
+                data-rev-dir={dir.id}
+              >
+                {dir.data.shortTitle}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="rev-grid">
+        {
+          reviews.map((rev) => (
+            <article class="rev-card" data-rev-item={rev.data.direction}>
+              <p class="rev-card__text">{typograf(rev.data.text)}</p>
+              <footer class="rev-card__footer">
+                <div>
+                  <strong class="rev-card__author">{rev.data.author}</strong>
+                  {rev.data.serviceTitle && (
+                    <span class="rev-card__service">{rev.data.serviceTitle}</span>
+                  )}
+                </div>
+                <time class="rev-card__date tabular" datetime={rev.data.publishedAt}>
+                  {formatDateRu(rev.data.publishedAt)}
+                </time>
+              </footer>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+
+    <script src="../../scripts/filters.ts"></script>
+  </section>
+
+  <BookingBand />
+</BaseLayout>
+
+<style>
+  .rev-page__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .rev-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .rev-pill {
+    padding: 0.55rem 1.05rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--hairline-strong);
+    background-color: var(--bg-surface);
+    font-size: 0.87rem;
+    cursor: pointer;
+  }
+
+  .rev-pill.is-active {
+    background-color: var(--teal);
+    border-color: var(--teal);
+    color: var(--bg-surface);
+  }
+
+  .rev-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  .rev-card {
+    padding: 1.75rem;
+    border-radius: var(--radius-card);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--hairline);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.25rem;
+  }
+
+  .rev-card[hidden] {
+    display: none;
+  }
+
+  .rev-card__text {
+    margin: 0;
+    line-height: 1.65;
+    color: var(--ink-secondary);
+  }
+
+  .rev-card__footer {
+    padding-top: 1rem;
+    border-top: 1px solid var(--hairline);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    font-size: 0.85rem;
+  }
+
+  .rev-card__service {
+    display: block;
+    color: var(--ink-muted);
+    font-size: 0.8rem;
+  }
+
+  .rev-card__date {
+    color: var(--ink-muted);
+  }
+
+  @media (max-width: 768px) {
+    .rev-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

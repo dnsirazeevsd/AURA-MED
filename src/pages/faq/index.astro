@@ -1,0 +1,213 @@
+---
+import BookingBand from '../../components/BookingBand.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getSiteData } from '../../utils/data';
+import { typograf } from '../../utils/format';
+
+const { faq } = await getSiteData();
+
+const groupsMap = new Map<string, { slug: string; title: string; items: typeof faq }>();
+for (const item of faq) {
+  const existing = groupsMap.get(item.data.groupSlug);
+  if (existing) {
+    existing.items.push(item);
+  } else {
+    groupsMap.set(item.data.groupSlug, {
+      slug: item.data.groupSlug,
+      title: item.data.group,
+      items: [item],
+    });
+  }
+}
+const groups = Array.from(groupsMap.values());
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((item) => ({
+    '@type': 'Question',
+    name: item.data.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.data.answer,
+    },
+  })),
+};
+---
+
+<BaseLayout
+  title="Частые вопросы"
+  description="Ответы на частые вопросы о подготовке к приёму, сдаче анализов, эстетических процедурах и организации визита в AURA MED."
+  extraSchema={faqSchema}
+>
+  <section class="section faq-page" aria-labelledby="faq-heading">
+    <div class="container">
+      <Breadcrumbs items={[{ label: 'Частые вопросы' }]} />
+
+      <div class="faq-page__head">
+        <div>
+          <p class="eyebrow">Справочник пациента</p>
+          <h1 id="faq-heading" class="heading-1">
+            Ответы на <em>частые вопросы</em>
+          </h1>
+        </div>
+
+        <nav class="faq-jumps" aria-label="Разделы вопросов">
+          {
+            groups.map((grp) => (
+              <a href={`#group-${grp.slug}`} class="btn btn--outline btn--sm">
+                {grp.title}
+              </a>
+            ))
+          }
+        </nav>
+      </div>
+
+      <div class="faq-groups">
+        {
+          groups.map((grp, gIdx) => (
+            <section
+              id={`group-${grp.slug}`}
+              class="faq-group"
+              aria-labelledby={`heading-${grp.slug}`}
+              data-reveal
+            >
+              <div class="faq-group__aside">
+                <span class="faq-group__idx tabular">Раздел 0{gIdx + 1}</span>
+                <h2 id={`heading-${grp.slug}`} class="heading-3">
+                  {grp.title}
+                </h2>
+              </div>
+
+              <div class="faq-group__items">
+                {grp.items.map((item, idx) => (
+                  <details id={item.id} class="faq-item" open={gIdx === 0 && idx === 0}>
+                    <summary class="faq-item__summary">
+                      <span>{typograf(item.data.question)}</span>
+                      <span class="faq-item__icon" aria-hidden="true">+</span>
+                    </summary>
+                    <div class="faq-item__body">
+                      <p>{typograf(item.data.answer)}</p>
+                    </div>
+                  </details>
+                ))}
+              </div>
+            </section>
+          ))
+        }
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener('astro:page-load', () => {
+        if (window.location.hash) {
+          const id = window.location.hash.slice(1);
+          const target = document.getElementById(id);
+          if (target instanceof HTMLDetailsElement) {
+            target.open = true;
+          }
+        }
+      });
+    </script>
+  </section>
+
+  <BookingBand />
+</BaseLayout>
+
+<style>
+  .faq-page__head {
+    margin-bottom: 3rem;
+  }
+
+  .faq-jumps {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .faq-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+  }
+
+  .faq-group {
+    display: grid;
+    grid-template-columns: minmax(240px, 0.75fr) minmax(0, 1.45fr);
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    padding-top: 2rem;
+    border-top: 1px solid var(--hairline-strong);
+    align-items: start;
+  }
+
+  .faq-group__idx {
+    display: block;
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 0.45rem;
+  }
+
+  .faq-group__items {
+    background-color: var(--bg-surface);
+    border-radius: var(--radius-card);
+    border: 1px solid var(--hairline);
+    padding-inline: clamp(1.1rem, 2.5vw, 1.75rem);
+  }
+
+  .faq-item {
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .faq-item:last-child {
+    border-bottom: 0;
+  }
+
+  .faq-item__summary {
+    list-style: none;
+    cursor: pointer;
+    padding-block: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    font-weight: 500;
+    font-size: 1.02rem;
+    color: var(--ink);
+  }
+
+  .faq-item__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-item__icon {
+    font-size: 1.35rem;
+    line-height: 1;
+    color: var(--teal);
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  .faq-item[open] .faq-item__icon {
+    transform: rotate(45deg);
+  }
+
+  .faq-item__body {
+    padding-bottom: 1.25rem;
+    color: var(--ink-secondary);
+    font-size: 0.95rem;
+    line-height: 1.64;
+  }
+
+  .faq-item__body p {
+    margin: 0;
+  }
+
+  @media (max-width: 900px) {
+    .faq-group {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

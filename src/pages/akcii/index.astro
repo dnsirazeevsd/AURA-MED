@@ -1,0 +1,209 @@
+---
+import AuraVisual from '../../components/AuraVisual.astro';
+import BookingBand from '../../components/BookingBand.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { siteConfig } from '../../config/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { bookingUrl, getSiteData } from '../../utils/data';
+import { typograf } from '../../utils/format';
+
+const { promos, getPrice } = await getSiteData();
+---
+
+<BaseLayout
+  title="Специальные программы и сертификаты"
+  description="Комплексные программы первого визита, сезонные протоколы ухода за кожей и именные сертификаты заботы клиники AURA MED."
+>
+  <section class="section promos-page" aria-labelledby="promos-heading">
+    <div class="container">
+      <Breadcrumbs items={[{ label: 'Предложения' }]} />
+
+      <div class="promos-page__head">
+        <div>
+          <p class="eyebrow">Комплексные форматы · Сертификаты</p>
+          <h1 id="promos-heading" class="heading-1">
+            Специальные <em>программы клиники</em>
+          </h1>
+        </div>
+        <p class="lead">
+          {
+            typograf(
+              'Продуманные сценарии для первого знакомства с врачами, мягкого сезонного ухода и деликатного подарка близким.'
+            )
+          }
+        </p>
+      </div>
+
+      <div class="promos-list">
+        {
+          promos.map((pr, index) => {
+            const price = getPrice(pr.data.priceId);
+            return (
+              <article class="promo-card" data-reveal>
+                <div class="promo-card__media">
+                  <AuraVisual
+                    photoKey={pr.data.photoKey}
+                    auraPreset={pr.data.auraPreset}
+                    codeLabel={`0${index + 1}`}
+                    caption={pr.data.periodLabel}
+                    aspect="landscape"
+                    sizes="(max-width: 768px) 92vw, 440px"
+                  />
+                </div>
+
+                <div class="promo-card__content">
+                  <span class="promo-card__period">{pr.data.periodLabel}</span>
+                  <h2 class="heading-2 promo-card__title">{typograf(pr.data.title)}</h2>
+                  <p class="promo-card__subtitle">{typograf(pr.data.subtitle)}</p>
+                  <p class="promo-card__summary">{typograf(pr.data.summary)}</p>
+
+                  <div class="promo-card__includes">
+                    <h3 class="promo-card__inc-title">Что входит в программу:</h3>
+                    <ul>
+                      {pr.data.includes.map((inc) => (
+                        <li>{typograf(inc)}</li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <p class="promo-card__conditions">{typograf(pr.data.conditions)}</p>
+
+                  <div class="promo-card__footer">
+                    <span class="promo-card__price tabular">{price.formatted}</span>
+                    <a
+                      href={bookingUrl({
+                        direction: pr.data.direction === 'all' ? undefined : pr.data.direction,
+                        service: pr.data.relatedServiceSlug,
+                        promo: pr.id,
+                      })}
+                      class="btn btn--primary"
+                    >
+                      Оформить запись
+                    </a>
+                  </div>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+
+      <p class="medical-notice promos-disclaimer">{siteConfig.brand.contraindications}</p>
+    </div>
+  </section>
+
+  <BookingBand />
+</BaseLayout>
+
+<style>
+  .promos-page__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 2rem;
+    align-items: end;
+    margin-bottom: 3rem;
+  }
+
+  .promos-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+  }
+
+  .promo-card {
+    display: grid;
+    grid-template-columns: minmax(260px, 440px) minmax(0, 1fr);
+    gap: clamp(1.75rem, 4.5vw, 3.75rem);
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    border-radius: var(--radius-frame);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--hairline);
+    align-items: center;
+  }
+
+  .promo-card__media {
+    max-width: 440px;
+  }
+
+  .promo-card__period {
+    display: inline-block;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 0.5rem;
+  }
+
+  .promo-card__title {
+    margin-bottom: 0.45rem;
+  }
+
+  .promo-card__subtitle {
+    margin: 0 0 0.85rem;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .promo-card__summary {
+    margin: 0 0 1.25rem;
+    color: var(--ink-secondary);
+  }
+
+  .promo-card__includes {
+    padding: 1.1rem 1.25rem;
+    border-radius: 18px;
+    background-color: var(--bg-canvas);
+    border: 1px solid var(--hairline);
+    margin-bottom: 1rem;
+  }
+
+  .promo-card__inc-title {
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    font-weight: 600;
+    margin: 0 0 0.55rem;
+  }
+
+  .promo-card__includes ul {
+    margin: 0;
+    padding-left: 1.15rem;
+    font-size: 0.9rem;
+    color: var(--ink-secondary);
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .promo-card__conditions {
+    margin: 0 0 1.4rem;
+    font-size: 0.83rem;
+    color: var(--ink-muted);
+  }
+
+  .promo-card__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .promo-card__price {
+    font-family: var(--font-display);
+    font-size: 1.85rem;
+    font-weight: 600;
+  }
+
+  .promos-disclaimer {
+    margin-top: 2.5rem;
+  }
+
+  @media (max-width: 920px) {
+    .promos-page__head,
+    .promo-card {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

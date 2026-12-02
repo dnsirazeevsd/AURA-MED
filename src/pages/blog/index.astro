@@ -1,0 +1,249 @@
+---
+import AuraVisual from '../../components/AuraVisual.astro';
+import BookingBand from '../../components/BookingBand.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { articleUrl, doctorUrl, getSiteData } from '../../utils/data';
+import { formatDateRu, typograf } from '../../utils/format';
+
+const { articles, doctors } = await getSiteData();
+const doctorMap = new Map(doctors.map((d) => [d.id, d.data]));
+const categories = ['Эстетика и кожа', 'Терапия и ритм'];
+---
+
+<BaseLayout
+  title="Журнал о здоровье и коже"
+  description="Образовательные статьи врачей AURA MED о кожном барьере, дерматоскопии, сне, профилактических чекапах и подготовке к приёму."
+>
+  <section class="section blog-page" data-blog-filter-root aria-labelledby="blog-heading">
+    <div class="container">
+      <Breadcrumbs items={[{ label: 'Журнал' }]} />
+
+      <div class="blog-page__head">
+        <div>
+          <p class="eyebrow">Редакция врачей клиники · {articles.length} статей</p>
+          <h1 id="blog-heading" class="heading-1">
+            Журнал <em>спокойной медицины</em>
+          </h1>
+        </div>
+
+        <div class="blog-pills" role="group" aria-label="Рубрики журнала">
+          <button
+            type="button"
+            class="blog-pill is-active"
+            aria-pressed="true"
+            data-blog-cat="all"
+          >
+            Все материалы
+          </button>
+          {
+            categories.map((cat) => (
+              <button
+                type="button"
+                class="blog-pill"
+                aria-pressed="false"
+                data-blog-cat={cat}
+              >
+                {cat}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="blog-list">
+        {
+          articles.map((art, idx) => {
+            const author = doctorMap.get(art.data.authorSlug);
+            const isLead = idx === 0;
+            return (
+              <article
+                class:list={['blog-entry', 'interactive-lift', { 'blog-entry--lead': isLead }]}
+                data-blog-item={art.data.category}
+              >
+                <a
+                  href={articleUrl(art.id)}
+                  class="blog-entry__visual"
+                  tabindex="-1"
+                  aria-hidden="true"
+                >
+                  <AuraVisual
+                    auraPreset={art.data.auraPreset}
+                    codeLabel={art.data.category}
+                    caption={art.data.readingTime}
+                    aspect={isLead ? 'wide' : 'landscape'}
+                  />
+                </a>
+
+                <div class="blog-entry__body">
+                  <div class="blog-entry__meta">
+                    <span class="blog-entry__cat">{art.data.category}</span>
+                    <time class="tabular" datetime={art.data.publishedAt}>
+                      {formatDateRu(art.data.publishedAt)}
+                    </time>
+                    <span>{art.data.readingTime}</span>
+                  </div>
+
+                  <h2 class:list={[isLead ? 'heading-2' : 'heading-3', 'blog-entry__title']}>
+                    <a href={articleUrl(art.id)}>{typograf(art.data.title)}</a>
+                  </h2>
+
+                  <p class="blog-entry__excerpt">{typograf(art.data.excerpt)}</p>
+
+                  <div class="blog-entry__footer">
+                    {author && (
+                      <a href={doctorUrl(art.data.authorSlug)} class="blog-entry__author">
+                        Автор: {author.name}
+                      </a>
+                    )}
+                    <a href={articleUrl(art.id)} class="blog-entry__read">
+                      Читать статью →
+                    </a>
+                  </div>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+
+    <script src="../../scripts/filters.ts"></script>
+  </section>
+
+  <BookingBand />
+</BaseLayout>
+
+<style>
+  .blog-page__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: 2.75rem;
+  }
+
+  .blog-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .blog-pill {
+    padding: 0.58rem 1.1rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--hairline-strong);
+    background-color: var(--bg-surface);
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .blog-pill.is-active {
+    background-color: var(--teal);
+    border-color: var(--teal);
+    color: var(--bg-surface);
+  }
+
+  .blog-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem;
+  }
+
+  .blog-entry {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    padding: 1.35rem;
+    border-radius: var(--radius-frame);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--hairline);
+  }
+
+  .blog-entry--lead {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: center;
+    padding: clamp(1.4rem, 3vw, 2.2rem);
+  }
+
+  .blog-entry[hidden] {
+    display: none;
+  }
+
+  .blog-entry__visual {
+    display: block;
+  }
+
+  .blog-entry__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .blog-entry__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.95rem;
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    margin-bottom: 0.55rem;
+  }
+
+  .blog-entry__cat {
+    color: var(--teal);
+    font-weight: 500;
+  }
+
+  .blog-entry__title {
+    margin-bottom: 0.65rem;
+  }
+
+  .blog-entry__title a {
+    text-decoration: none;
+  }
+
+  .blog-entry__excerpt {
+    margin: 0 0 1.25rem;
+    font-size: 0.94rem;
+    color: var(--ink-secondary);
+    line-height: 1.58;
+  }
+
+  .blog-entry__footer {
+    margin-top: auto;
+    padding-top: 0.95rem;
+    border-top: 1px solid var(--hairline);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.85rem;
+  }
+
+  .blog-entry__author {
+    color: var(--ink-muted);
+    text-decoration: none;
+  }
+
+  .blog-entry__read {
+    color: var(--teal);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  @media (max-width: 880px) {
+    .blog-list,
+    .blog-entry--lead {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

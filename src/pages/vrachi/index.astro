@@ -1,0 +1,350 @@
+---
+import AuraVisual from '../../components/AuraVisual.astro';
+import BookingBand from '../../components/BookingBand.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { bookingUrl, doctorUrl, getSiteData } from '../../utils/data';
+import { typograf } from '../../utils/format';
+
+const { directions, services, doctors } = await getSiteData();
+---
+
+<BaseLayout
+  title="Врачи клиники"
+  description="Специалисты клиники AURA MED: врачи-дерматологи, косметологи и терапевты превентивного направления."
+>
+  <section class="section doctors-page" data-doctors-filter-root aria-labelledby="doctors-title">
+    <div class="container">
+      <Breadcrumbs items={[{ label: 'Врачи' }]} />
+
+      <div class="doctors-page__head">
+        <div>
+          <p class="eyebrow">Команда AURA MED</p>
+          <h1 id="doctors-title" class="heading-1">
+            Специалисты <em>клиники</em>
+          </h1>
+        </div>
+        <p class="lead doctors-page__lead">
+          {
+            typograf(
+              'Врачи ведут приём по предварительной записи, уделяя достаточно времени сбору анамнеза, осмотру и спокойному объяснению каждого шага.'
+            )
+          }
+        </p>
+      </div>
+
+      <!-- Filter controls -->
+      <section class="doctors-filters" aria-label="Фильтр специалистов">
+        <div class="doctors-filters__pills" role="group" aria-label="Направление">
+          <button
+            type="button"
+            class="filter-pill is-active"
+            aria-pressed="true"
+            data-doc-dir="all"
+          >
+            Все направления
+          </button>
+          {
+            directions.map((dir) => (
+              <button
+                type="button"
+                class="filter-pill"
+                aria-pressed="false"
+                data-doc-dir={dir.id}
+              >
+                {dir.data.shortTitle}
+              </button>
+            ))
+          }
+        </div>
+
+        <div class="doctors-filters__select">
+          <label for="doctor-service-filter" class="doctors-filters__label">Услуга:</label>
+          <select id="doctor-service-filter" class="field__select" data-doc-service>
+            <option value="all">Все услуги клиники</option>
+            {services.map((srv) => <option value={srv.id}>{srv.data.title}</option>)}
+          </select>
+        </div>
+      </section>
+
+      <p class="doctors-status" aria-live="polite" data-doc-status>
+        Показано специалистов: {doctors.length} из {doctors.length}
+      </p>
+
+      <div class="doctors-catalog">
+        {
+          doctors.map((doc) => {
+            const hasPhoto = Boolean(doc.data.photoKey);
+            return (
+              <article
+                class:list={[
+                  'doc-entry',
+                  'interactive-lift',
+                  { 'doc-entry--portrait': hasPhoto },
+                ]}
+                data-doc-card
+                data-direction={doc.data.direction}
+                data-services={doc.data.serviceSlugs.join(',')}
+              >
+                <a
+                  href={doctorUrl(doc.id)}
+                  class="doc-entry__media"
+                  aria-label={`Открыть профиль: ${doc.data.name}`}
+                >
+                  <AuraVisual
+                    photoKey={doc.data.photoKey}
+                    auraPreset={doc.data.auraPreset}
+                    monogram={doc.data.initials}
+                    aspect="landscape"
+                    sizes="(max-width: 768px) 92vw, 380px"
+                    transitionName={`doctor-media-${doc.id}`}
+                  />
+                </a>
+
+                <div class="doc-entry__body">
+                  <p class="doc-entry__role">{doc.data.role}</p>
+                  <h2 class="heading-3 doc-entry__name">
+                    <a href={doctorUrl(doc.id)}>{doc.data.name}</a>
+                  </h2>
+                  <p class="doc-entry__bio">{typograf(doc.data.bio)}</p>
+
+                  <ul class="doc-entry__tags" aria-label="Специализация">
+                    {doc.data.specialties.map((sp) => (
+                      <li>{sp}</li>
+                    ))}
+                  </ul>
+
+                  <p class="doc-entry__schedule">{doc.data.scheduleNote}</p>
+
+                  <div class="doc-entry__actions">
+                    <a href={doctorUrl(doc.id)} class="doc-entry__more">
+                      Подробнее о враче
+                    </a>
+                    <a
+                      href={bookingUrl({ direction: doc.data.direction, doctor: doc.id })}
+                      class="btn btn--primary btn--sm"
+                    >
+                      Записаться
+                    </a>
+                  </div>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+
+      <div class="doctors-empty" data-doc-empty hidden>
+        <p>По выбранному сочетанию направления и услуги специалистов не найдено.</p>
+        <button type="button" class="btn btn--outline btn--sm" data-doc-reset>
+          Сбросить фильтр
+        </button>
+      </div>
+    </div>
+
+    <script src="../../scripts/filters.ts"></script>
+  </section>
+
+  <BookingBand />
+</BaseLayout>
+
+<style>
+  .doctors-page__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2rem;
+    align-items: end;
+    margin-bottom: 2.5rem;
+  }
+
+  .doctors-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding: 1.1rem 1.25rem;
+    border-radius: var(--radius-card);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--hairline-strong);
+    margin-bottom: 1rem;
+  }
+
+  .doctors-filters__pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .filter-pill {
+    padding: 0.56rem 1.1rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--hairline-strong);
+    background-color: var(--bg-canvas);
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .filter-pill.is-active {
+    background-color: var(--teal);
+    border-color: var(--teal);
+    color: var(--bg-surface);
+  }
+
+  .doctors-filters__select {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-width: min(340px, 100%);
+  }
+
+  .doctors-filters__label {
+    font-size: 0.86rem;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .doctors-status {
+    margin: 0 0 2rem;
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+  }
+
+  .doctors-catalog {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem;
+  }
+
+  .doc-entry {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 1.4rem;
+    padding: 1.45rem;
+    border-radius: var(--radius-frame);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--hairline);
+    align-items: start;
+  }
+
+  .doc-entry--portrait {
+    grid-template-columns: minmax(200px, 250px) minmax(0, 1fr);
+    background:
+      radial-gradient(circle at 15% 20%, rgba(246, 201, 176, 0.24) 0%, transparent 58%),
+      var(--bg-surface);
+  }
+
+  .doc-entry[hidden],
+  .doctors-empty[hidden] {
+    display: none;
+  }
+
+  .doc-entry__media {
+    display: block;
+  }
+
+  .doc-entry__body {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .doc-entry__role {
+    margin: 0 0 0.28rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--teal);
+  }
+
+  .doc-entry__name {
+    margin-bottom: 0.55rem;
+  }
+
+  .doc-entry__name a {
+    text-decoration: none;
+  }
+
+  .doc-entry__bio {
+    margin: 0 0 1rem;
+    font-size: 0.9rem;
+    color: var(--ink-secondary);
+    line-height: 1.56;
+  }
+
+  .doc-entry__tags {
+    list-style: none;
+    margin: 0 0 0.9rem;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .doc-entry__tags li {
+    padding: 0.28rem 0.65rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-canvas);
+    border: 1px solid var(--hairline);
+    font-size: 0.77rem;
+    color: var(--ink-secondary);
+  }
+
+  .doc-entry__schedule {
+    margin: 0 0 1rem;
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+  }
+
+  .doc-entry__actions {
+    margin-top: auto;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--hairline);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .doc-entry__more {
+    font-size: 0.86rem;
+    font-weight: 500;
+  }
+
+  .doctors-empty {
+    padding: 2.5rem;
+    text-align: center;
+    border-radius: var(--radius-card);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--hairline);
+  }
+
+  @media (max-width: 1080px) {
+    .doctors-catalog,
+    .doctors-page__head {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .doc-entry,
+    .doc-entry--portrait {
+      grid-template-columns: 1fr;
+    }
+
+    .doc-entry__media {
+      max-width: 280px;
+    }
+
+    .doctors-filters__select {
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+    }
+  }
+</style>

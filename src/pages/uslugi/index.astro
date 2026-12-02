@@ -1,0 +1,331 @@
+---
+import AuraVisual from '../../components/AuraVisual.astro';
+import BookingBand from '../../components/BookingBand.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import CategoryQuiz from '../../components/CategoryQuiz.astro';
+import { siteConfig } from '../../config/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { bookingUrl, categoryUrl, getSiteData, serviceUrl } from '../../utils/data';
+import { typograf } from '../../utils/format';
+
+const { directions, categories, services, getPrice } = await getSiteData();
+---
+
+<BaseLayout
+  title="Услуги клиники"
+  description="Каталог услуг клиники AURA MED: аппаратная и световая косметология, дерматология и уход, превентивная терапия и комплексные чекапы."
+>
+  <section class="section catalog-hero" aria-labelledby="catalog-heading">
+    <div class="container">
+      <Breadcrumbs items={[{ label: 'Услуги' }]} />
+
+      <div class="catalog-hero__grid">
+        <div>
+          <p class="eyebrow">Два направления · Четыре раздела · 12 протоколов</p>
+          <h1 id="catalog-heading" class="heading-1">
+            Каталог <em>медицинских услуг</em> и консультаций
+          </h1>
+        </div>
+        <div class="catalog-hero__intro">
+          <p class="lead">
+            {
+              typograf(
+                'Все процедуры и врачебные приёмы проводятся по предварительной записи после очной оценки показаний. Начните с выбора раздела или короткого ориентирующего подбора.'
+              )
+            }
+          </p>
+          <nav class="catalog-jumps" aria-label="Быстрый переход к направлениям">
+            {
+              directions.map((dir) => (
+                <a href={`#dir-${dir.id}`} class="btn btn--outline btn--sm">
+                  {dir.data.shortTitle}
+                </a>
+              ))
+            }
+            <a href="#catalog-quiz" class="btn btn--primary btn--sm">Подобрать раздел</a>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {
+    directions.map((dir, dirIndex) => {
+      const dirCats = categories.filter((c) => c.data.direction === dir.id);
+      return (
+        <section
+          id={`dir-${dir.id}`}
+          class:list={['section', { 'section--surface': dirIndex % 2 === 0 }]}
+          aria-labelledby={`heading-${dir.id}`}
+        >
+          <div class="container">
+            <div class="dir-block__head" data-reveal>
+              <div>
+                <p class="eyebrow">Направление 0{dirIndex + 1}</p>
+                <h2 id={`heading-${dir.id}`} class="heading-2">
+                  {typograf(dir.data.title)}
+                </h2>
+              </div>
+              <p class="dir-block__desc">{typograf(dir.data.description)}</p>
+            </div>
+
+            <div class="dir-categories">
+              {dirCats.map((cat) => {
+                const catServices = services.filter((s) => s.data.category === cat.id);
+                return (
+                  <div class="cat-group" data-reveal>
+                    <div class="cat-group__header">
+                      <div>
+                        <h3 class="heading-3">
+                          <a href={categoryUrl(cat.id)} class="cat-group__title-link">
+                            {typograf(cat.data.title)}
+                          </a>
+                        </h3>
+                        <p class="cat-group__summary">{typograf(cat.data.summary)}</p>
+                      </div>
+                      <a href={categoryUrl(cat.id)} class="cat-group__open">
+                        Страница раздела →
+                      </a>
+                    </div>
+
+                    <div class="cat-services-grid">
+                      {catServices.map((srv) => {
+                        const price = getPrice(srv.data.priceId);
+                        const href = serviceUrl(srv.data.category, srv.id);
+                        return (
+                          <article class="srv-card interactive-lift">
+                            <a href={href} class="srv-card__media" tabindex="-1" aria-hidden="true">
+                              <AuraVisual
+                                photoKey={srv.data.photoKey}
+                                auraPreset={srv.data.auraPreset}
+                                codeLabel={srv.data.codeLabel}
+                                aspect="landscape"
+                                sizes="(max-width: 768px) 90vw, 360px"
+                                transitionName={`service-media-${srv.id}`}
+                              />
+                            </a>
+                            <div class="srv-card__body">
+                              <div class="srv-card__meta tabular">
+                                <span>{srv.data.codeLabel}</span>
+                                <span>{srv.data.duration}</span>
+                              </div>
+                              <h4 class="srv-card__title">
+                                <a href={href}>{typograf(srv.data.title)}</a>
+                              </h4>
+                              <p class="srv-card__text">{typograf(srv.data.summary)}</p>
+                              <div class="srv-card__footer">
+                                <span class="srv-card__price tabular">{price.formatted}</span>
+                                <div class="srv-card__actions">
+                                  <a href={href} class="srv-card__detail">
+                                    Описание
+                                  </a>
+                                  <a
+                                    href={bookingUrl({
+                                      direction: srv.data.direction,
+                                      service: srv.id,
+                                    })}
+                                    class="srv-card__book"
+                                  >
+                                    Записаться
+                                  </a>
+                                </div>
+                              </div>
+                            </div>
+                          </article>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      );
+    })
+  }
+
+  <CategoryQuiz id="catalog-quiz" />
+
+  <div class="container catalog-disclaimer">
+    <p class="medical-notice">{siteConfig.brand.contraindications}</p>
+  </div>
+
+  <BookingBand />
+</BaseLayout>
+
+<style>
+  .catalog-hero {
+    padding-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .catalog-hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: clamp(1.75rem, 4vw, 3.5rem);
+    align-items: end;
+  }
+
+  .catalog-jumps {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .dir-block__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2rem;
+    align-items: end;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--hairline-strong);
+    margin-bottom: 2.5rem;
+  }
+
+  .dir-block__desc {
+    margin: 0;
+    color: var(--ink-secondary);
+  }
+
+  .dir-categories {
+    display: flex;
+    flex-direction: column;
+    gap: 3.5rem;
+  }
+
+  .cat-group__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .cat-group__title-link {
+    text-decoration: none;
+  }
+
+  .cat-group__summary {
+    margin: 0.4rem 0 0;
+    color: var(--ink-muted);
+    max-width: 58ch;
+    font-size: 0.94rem;
+  }
+
+  .cat-group__open {
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--teal);
+    text-decoration: none;
+  }
+
+  /* Asymmetric 1.25fr + 1fr + 1fr staggered feel instead of generic identical boxes */
+  .cat-services-grid {
+    display: grid;
+    grid-template-columns: 1.22fr 1fr 1fr;
+    gap: 1.35rem;
+    align-items: stretch;
+  }
+
+  .srv-card {
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius-card);
+    background-color: var(--bg-canvas);
+    border: 1px solid var(--hairline);
+    padding: 1.1rem;
+  }
+
+  .section:not(.section--surface) .srv-card {
+    background-color: var(--bg-surface);
+  }
+
+  .srv-card__media {
+    display: block;
+    margin-bottom: 1.1rem;
+  }
+
+  .srv-card__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .srv-card__meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+    margin-bottom: 0.45rem;
+  }
+
+  .srv-card__title {
+    font-family: var(--font-display);
+    font-size: 1.48rem;
+    line-height: 1.15;
+    margin: 0 0 0.55rem;
+  }
+
+  .srv-card__title a {
+    text-decoration: none;
+  }
+
+  .srv-card__text {
+    margin: 0 0 1.2rem;
+    font-size: 0.9rem;
+    color: var(--ink-secondary);
+    line-height: 1.54;
+  }
+
+  .srv-card__footer {
+    margin-top: auto;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--hairline);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .srv-card__price {
+    font-family: var(--font-display);
+    font-size: 1.32rem;
+    font-weight: 600;
+  }
+
+  .srv-card__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.84rem;
+  }
+
+  .srv-card__book {
+    color: var(--teal);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .catalog-disclaimer {
+    padding-block: 2rem;
+  }
+
+  @media (max-width: 1040px) {
+    .catalog-hero__grid,
+    .dir-block__head {
+      grid-template-columns: 1fr;
+    }
+
+    .cat-services-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 680px) {
+    .cat-services-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

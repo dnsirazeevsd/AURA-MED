@@ -1,0 +1,565 @@
+---
+import AuraVisual from '../../../components/AuraVisual.astro';
+import BookingBand from '../../../components/BookingBand.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import { siteConfig, withBase } from '../../../config/site';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { bookingUrl, doctorUrl, getSiteData } from '../../../utils/data';
+import { typograf } from '../../../utils/format';
+
+export async function getStaticPaths() {
+  const { services } = await getSiteData();
+  return services.map((srv) => ({
+    params: {
+      category: srv.data.category,
+      slug: srv.id,
+    },
+    props: { service: srv },
+  }));
+}
+
+const { service } = Astro.props;
+const { categories, doctors, getPrice } = await getSiteData();
+
+const category = categories.find((c) => c.id === service.data.category);
+const price = getPrice(service.data.priceId);
+const relatedDoctors = doctors.filter((d) => d.data.serviceSlugs.includes(service.id));
+---
+
+<BaseLayout
+  title={service.data.title}
+  description={service.data.summary}
+  pageDirection={service.data.direction}
+  pageService={service.id}
+>
+  <!-- 1. SERVICE HERO WITH VIEW TRANSITION MORPH -->
+  <section class="section srv-hero" aria-labelledby="service-heading">
+    <div class="aura-halo srv-hero__halo" aria-hidden="true"></div>
+    <div class="container">
+      <Breadcrumbs
+        items={[
+          { label: 'Услуги', href: '/uslugi/' },
+          ...(category
+            ? [{ label: category.data.title, href: `/uslugi/${category.id}/` }]
+            : []),
+          { label: service.data.shortTitle },
+        ]}
+      />
+
+      <div class="srv-hero__grid">
+        <div class="srv-hero__copy">
+          <p class="eyebrow tabular">{service.data.codeLabel} · {category?.data.shortTitle}</p>
+          <h1 id="service-heading" class="heading-1 srv-hero__title">
+            {typograf(service.data.title)}
+          </h1>
+          <p class="lead srv-hero__summary">{typograf(service.data.summary)}</p>
+          <p class="srv-hero__lead-note">{typograf(service.data.lead)}</p>
+
+          <div class="srv-hero__facts">
+            <div class="srv-hero__fact">
+              <span class="srv-hero__fact-label">Продолжительность</span>
+              <strong class="srv-hero__fact-val tabular">{service.data.duration}</strong>
+            </div>
+            <div class="srv-hero__fact">
+              <span class="srv-hero__fact-label">Ориентир стоимости</span>
+              <strong class="srv-hero__fact-val tabular">{price.formatted}</strong>
+            </div>
+          </div>
+
+          <div class="srv-hero__actions">
+            <a
+              href={bookingUrl({ direction: service.data.direction, service: service.id })}
+              class="btn btn--primary"
+            >
+              Записаться на услугу
+            </a>
+            <a href={withBase('/ceny/')} class="btn btn--outline">
+              Смотреть прайс-лист
+            </a>
+          </div>
+        </div>
+
+        <div class="srv-hero__media">
+          <AuraVisual
+            photoKey={service.data.photoKey}
+            auraPreset={service.data.auraPreset}
+            codeLabel={service.data.codeLabel}
+            caption={service.data.shortTitle}
+            aspect="landscape"
+            sizes="(max-width: 768px) 92vw, 480px"
+            priority={true}
+            transitionName={`service-media-${service.id}`}
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. WHO IT IS FOR & PREPARATION -->
+  <section class="section section--surface" aria-labelledby="indications-heading">
+    <div class="container srv-details-grid">
+      <div data-reveal>
+        <p class="eyebrow">Показания к обращению</p>
+        <h2 id="indications-heading" class="heading-2 srv-block-title">
+          Кому подходит <em>этот формат</em>
+        </h2>
+        <ul class="srv-bullet-list">
+          {service.data.whoItIsFor.map((item) => <li>{typograf(item)}</li>)}
+        </ul>
+      </div>
+
+      <div class="srv-prep-box" data-reveal>
+        <p class="eyebrow">До визита</p>
+        <h2 class="heading-3 srv-block-title">Подготовка к приёму</h2>
+        <ol class="srv-prep-list">
+          {service.data.preparation.map((prep) => <li>{typograf(prep)}</li>)}
+        </ol>
+
+        <div class="srv-contra-box" role="note" aria-label="Информация о противопоказаниях">
+          <p class="srv-contra-box__text">{typograf(service.data.contraindicationsText)}</p>
+          <p class="medical-notice srv-contra-box__mandatory">
+            {siteConfig.brand.contraindications}
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. PROCEDURAL STEPS -->
+  <section class="section" aria-labelledby="steps-heading">
+    <div class="container">
+      <div class="srv-steps__head" data-reveal>
+        <p class="eyebrow">Этапы визита</p>
+        <h2 id="steps-heading" class="heading-2">
+          Как проходит приём <em>по шагам</em>
+        </h2>
+      </div>
+
+      <ol class="srv-steps-list">
+        {
+          service.data.steps.map((step, index) => (
+            <li class="srv-step-item" data-reveal>
+              <span class="srv-step-item__num tabular">0{index + 1}</span>
+              <div>
+                <h3 class="heading-3 srv-step-item__title">{typograf(step.title)}</h3>
+                <p class="srv-step-item__text">{typograf(step.text)}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- 4. SERVICE FAQ -->
+  <section class="section section--sage" aria-labelledby="srv-faq-heading">
+    <div class="container srv-faq-layout">
+      <div data-reveal>
+        <p class="eyebrow">Вопросы пациентов</p>
+        <h2 id="srv-faq-heading" class="heading-2">
+          Частые вопросы <em>о процедуре</em>
+        </h2>
+      </div>
+
+      <div class="srv-accordion" data-reveal>
+        {
+          service.data.faq.map((q, idx) => (
+            <details class="acc-item" open={idx === 0}>
+              <summary class="acc-item__summary">
+                <span>{typograf(q.question)}</span>
+                <span class="acc-item__icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="acc-item__body">
+                <p>{typograf(q.answer)}</p>
+              </div>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. RELATED DOCTORS -->
+  {
+    relatedDoctors.length > 0 && (
+      <section class="section" aria-labelledby="srv-doctors-heading">
+        <div class="container">
+          <div class="srv-doctors__head" data-reveal>
+            <div>
+              <p class="eyebrow">Профильные специалисты</p>
+              <h2 id="srv-doctors-heading" class="heading-2">
+                Врачи, ведущие <em>приём</em>
+              </h2>
+            </div>
+            <a href={withBase('/vrachi/')} class="btn btn--outline btn--sm">
+              Все врачи клиники
+            </a>
+          </div>
+
+          <div class="srv-doctors__grid">
+            {relatedDoctors.map((doc) => (
+              <article class="srv-doc-card interactive-lift" data-reveal>
+                <a
+                  href={doctorUrl(doc.id)}
+                  class="srv-doc-card__media"
+                  aria-label={`Профиль: ${doc.data.name}`}
+                >
+                  <AuraVisual
+                    photoKey={doc.data.photoKey}
+                    auraPreset={doc.data.auraPreset}
+                    monogram={doc.data.initials}
+                    aspect="landscape"
+                    sizes="(max-width: 768px) 88vw, 320px"
+                  />
+                </a>
+                <div class="srv-doc-card__body">
+                  <p class="srv-doc-card__role">{doc.data.role}</p>
+                  <h3 class="heading-3 srv-doc-card__name">
+                    <a href={doctorUrl(doc.id)}>{doc.data.name}</a>
+                  </h3>
+                  <p class="srv-doc-card__schedule">{doc.data.scheduleNote}</p>
+                  <div class="srv-doc-card__actions">
+                    <a href={doctorUrl(doc.id)} class="srv-doc-card__link">
+                      Профиль врача
+                    </a>
+                    <a
+                      href={bookingUrl({
+                        direction: service.data.direction,
+                        service: service.id,
+                        doctor: doc.id,
+                      })}
+                      class="btn btn--outline btn--sm"
+                    >
+                      Записаться к врачу
+                    </a>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <BookingBand direction={service.data.direction} service={service.id} />
+</BaseLayout>
+
+<style>
+  .srv-hero {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .srv-hero__halo {
+    right: 4%;
+    top: 8%;
+    width: 480px;
+    height: 460px;
+    opacity: 0.58;
+  }
+
+  .srv-hero__grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(280px, 480px);
+    gap: clamp(2rem, 5vw, 4.25rem);
+    align-items: center;
+  }
+
+  .srv-hero__title {
+    margin-bottom: 1.15rem;
+  }
+
+  .srv-hero__summary {
+    margin-bottom: 0.9rem;
+  }
+
+  .srv-hero__lead-note {
+    margin: 0 0 1.65rem;
+    font-size: 0.95rem;
+    color: var(--ink-muted);
+    max-width: 58ch;
+  }
+
+  .srv-hero__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    padding-block: 1.15rem;
+    border-block: 1px solid var(--hairline);
+    margin-bottom: 1.65rem;
+  }
+
+  .srv-hero__fact {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .srv-hero__fact-label {
+    font-size: 0.76rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .srv-hero__fact-val {
+    font-family: var(--font-display);
+    font-size: 1.65rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .srv-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .srv-hero__media {
+    max-width: 480px;
+    justify-self: end;
+    width: 100%;
+  }
+
+  /* Details grid */
+  .srv-details-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: clamp(2.25rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+
+  .srv-block-title {
+    margin-bottom: 1.35rem;
+  }
+
+  .srv-bullet-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .srv-bullet-list li {
+    padding: 1rem 0 1rem 1.5rem;
+    border-bottom: 1px solid var(--hairline);
+    position: relative;
+    color: var(--ink-secondary);
+  }
+
+  .srv-bullet-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 1.52rem;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--teal);
+  }
+
+  .srv-prep-box {
+    padding: clamp(1.4rem, 3vw, 2.2rem);
+    border-radius: var(--radius-frame);
+    background-color: var(--bg-canvas);
+    border: 1px solid var(--hairline);
+  }
+
+  .srv-prep-list {
+    margin: 0 0 1.6rem;
+    padding-left: 1.25rem;
+    color: var(--ink-secondary);
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .srv-contra-box {
+    padding-top: 1.35rem;
+    border-top: 1px solid var(--hairline-strong);
+  }
+
+  .srv-contra-box__text {
+    margin: 0 0 0.85rem;
+    font-size: 0.88rem;
+    color: var(--ink-secondary);
+    line-height: 1.55;
+  }
+
+  .srv-contra-box__mandatory {
+    margin: 0;
+  }
+
+  /* Steps */
+  .srv-steps__head {
+    margin-bottom: 2.25rem;
+  }
+
+  .srv-steps-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  .srv-step-item {
+    display: flex;
+    gap: 1.25rem;
+    padding: 1.6rem;
+    border-radius: var(--radius-card);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--hairline);
+  }
+
+  .srv-step-item__num {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    line-height: 1;
+    color: var(--teal);
+    flex-shrink: 0;
+  }
+
+  .srv-step-item__title {
+    margin-bottom: 0.45rem;
+  }
+
+  .srv-step-item__text {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--ink-secondary);
+  }
+
+  /* FAQ */
+  .srv-faq-layout {
+    display: grid;
+    grid-template-columns: minmax(260px, 0.85fr) minmax(0, 1.35fr);
+    gap: clamp(2rem, 4.5vw, 4rem);
+    align-items: start;
+  }
+
+  .srv-accordion {
+    border-top: 1px solid var(--hairline-strong);
+  }
+
+  .acc-item {
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .acc-item__summary {
+    list-style: none;
+    cursor: pointer;
+    padding-block: 1.15rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    font-weight: 500;
+    font-size: 1.02rem;
+    color: var(--ink);
+  }
+
+  .acc-item__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .acc-item__icon {
+    font-size: 1.3rem;
+    line-height: 1;
+    color: var(--teal);
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  .acc-item[open] .acc-item__icon {
+    transform: rotate(45deg);
+  }
+
+  .acc-item__body {
+    padding-bottom: 1.2rem;
+    color: var(--ink-secondary);
+    font-size: 0.95rem;
+  }
+
+  .acc-item__body p {
+    margin: 0;
+  }
+
+  /* Related doctors */
+  .srv-doctors__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 2.25rem;
+  }
+
+  .srv-doctors__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 380px));
+    gap: 1.5rem;
+  }
+
+  .srv-doc-card {
+    padding: 1.25rem;
+    border-radius: var(--radius-card);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--hairline);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .srv-doc-card__role {
+    margin: 0 0 0.25rem;
+    font-size: 0.8rem;
+    color: var(--teal);
+    font-weight: 500;
+  }
+
+  .srv-doc-card__name {
+    margin-bottom: 0.4rem;
+  }
+
+  .srv-doc-card__name a {
+    text-decoration: none;
+  }
+
+  .srv-doc-card__schedule {
+    margin: 0 0 1rem;
+    font-size: 0.84rem;
+    color: var(--ink-muted);
+  }
+
+  .srv-doc-card__actions {
+    margin-top: auto;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--hairline);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .srv-doc-card__link {
+    font-size: 0.86rem;
+    font-weight: 500;
+  }
+
+  @media (max-width: 960px) {
+    .srv-hero__grid,
+    .srv-details-grid,
+    .srv-steps-list,
+    .srv-faq-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .srv-hero__media {
+      justify-self: start;
+    }
+  }
+</style>

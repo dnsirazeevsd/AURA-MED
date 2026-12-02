@@ -1,0 +1,72 @@
+---
+import BookingBand from '../components/BookingBand.astro';
+import { withBase } from '../config/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Страница не найдена (404)"
+  description="Запрошенный адрес не найден. Перейдите в каталог услуг, список врачей или воспользуйтесь поиском по клинике AURA MED."
+  noindex={true}
+>
+  <section class="section not-found" aria-labelledby="not-found-heading">
+    <div class="aura-halo not-found__halo" aria-hidden="true"></div>
+    <div class="container not-found__inner">
+      <p class="eyebrow tabular">Ошибка 404</p>
+      <h1 id="not-found-heading" class="heading-hero not-found__title">
+        Такой страницы <em>здесь нет</em>
+      </h1>
+      <p class="lead not-found__lead">
+        Возможно, ссылка устарела или в адресе допущена опечатка. Вы можете вернуться на главную,
+        открыть каталог направлений или найти нужную услугу через поиск.
+      </p>
+
+      <div class="not-found__actions">
+        <a href={withBase('/')} class="btn btn--primary">На главную страницу</a>
+        <a href={withBase('/uslugi/')} class="btn btn--outline">Каталог услуг</a>
+        <a href={withBase('/poisk/')} class="btn btn--outline" data-search-open>
+          Поиск по сайту
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <BookingBand />
+</BaseLayout>
+
+<style>
+  .not-found {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(4.5rem, 10vw, 8.5rem);
+  }
+
+  .not-found__halo {
+    left: 50%;
+    top: 15%;
+    width: 520px;
+    height: 480px;
+    margin-left: -260px;
+    opacity: 0.55;
+  }
+
+  .not-found__inner {
+    position: relative;
+    z-index: 1;
+    max-width: 46rem;
+  }
+
+  .not-found__title {
+    margin-bottom: 1.25rem;
+  }
+
+  .not-found__lead {
+    margin-bottom: 2rem;
+  }
+
+  .not-found__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+</style>

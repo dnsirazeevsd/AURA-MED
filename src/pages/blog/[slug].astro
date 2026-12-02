@@ -1,0 +1,359 @@
+---
+import { render } from 'astro:content';
+import AuraVisual from '../../components/AuraVisual.astro';
+import BookingBand from '../../components/BookingBand.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { siteConfig, toAbsoluteUrl } from '../../config/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  articleUrl,
+  bookingUrl,
+  doctorUrl,
+  getSiteData,
+  serviceUrl,
+} from '../../utils/data';
+import { formatDateRu, typograf } from '../../utils/format';
+
+export async function getStaticPaths() {
+  const { articles } = await getSiteData();
+  return articles.map((article) => ({
+    params: { slug: article.id },
+    props: { article },
+  }));
+}
+
+const { article } = Astro.props;
+const { Content } = await render(article);
+const { articles, doctors, services, getPrice } = await getSiteData();
+
+const author = doctors.find((d) => d.id === article.data.authorSlug);
+const relatedService = services.find((s) => s.id === article.data.relatedServiceSlug);
+const relatedArticles = articles.filter((a) => a.id !== article.id).slice(0, 2);
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: article.data.title,
+  description: article.data.excerpt,
+  datePublished: article.data.publishedAt,
+  inLanguage: 'ru-RU',
+  url: toAbsoluteUrl(`/blog/${article.id}/`),
+  author: author
+    ? {
+        '@type': 'Person',
+        name: author.data.name,
+        jobTitle: author.data.role,
+      }
+    : undefined,
+  publisher: {
+    '@type': 'Organization',
+    name: siteConfig.brand.name,
+  },
+};
+---
+
+<BaseLayout
+  title={article.data.title}
+  description={article.data.excerpt}
+  ogType="article"
+  readingProgress={true}
+  pageDirection={article.data.direction}
+  pageService={relatedService?.id}
+  pageDoctor={author?.id}
+  extraSchema={articleSchema}
+>
+  <article class="section article-page">
+    <div class="container">
+      <Breadcrumbs
+        items={[
+          { label: 'Журнал', href: '/blog/' },
+          { label: article.data.title },
+        ]}
+      />
+
+      <header class="article-header">
+        <div class="article-header__meta">
+          <span class="article-header__cat">{article.data.category}</span>
+          <time class="tabular" datetime={article.data.publishedAt}>
+            {formatDateRu(article.data.publishedAt)}
+          </time>
+          <span>{article.data.readingTime}</span>
+        </div>
+
+        <h1 class="heading-1 article-header__title">{typograf(article.data.title)}</h1>
+        <p class="lead article-header__lead">{typograf(article.data.excerpt)}</p>
+      </header>
+
+      <div class="article-layout">
+        <div class="article-main">
+          <div class="article-cover">
+            <AuraVisual
+              auraPreset={article.data.auraPreset}
+              codeLabel={article.data.category}
+              caption={article.data.readingTime}
+              aspect="wide"
+            />
+          </div>
+
+          <div class="prose article-prose">
+            <Content />
+          </div>
+
+          <div class="article-disclaimer" role="note">
+            <p>
+              {
+                typograf(
+                  'Материал подготовлен в ознакомительных образовательных целях и не заменяет очную консультацию врача.'
+                )
+              }
+            </p>
+            <p class="medical-notice">{siteConfig.brand.contraindications}</p>
+          </div>
+        </div>
+
+        <aside class="article-sidebar" aria-label="Автор и профильная услуга">
+          {
+            author && (
+              <div class="sidebar-card">
+                <p class="eyebrow">Автор материала</p>
+                <div class="sidebar-author">
+                  <div class="sidebar-author__avatar">
+                    <AuraVisual
+                      photoKey={author.data.photoKey}
+                      auraPreset={author.data.auraPreset}
+                      monogram={author.data.initials}
+                      aspect="square"
+                      sizes="96px"
+                    />
+                  </div>
+                  <div>
+                    <h2 class="sidebar-author__name">
+                      <a href={doctorUrl(author.id)}>{author.data.name}</a>
+                    </h2>
+                    <p class="sidebar-author__role">{author.data.role}</p>
+                  </div>
+                </div>
+                <a
+                  href={bookingUrl({ direction: author.data.direction, doctor: author.id })}
+                  class="btn btn--outline btn--sm sidebar-card__btn"
+                >
+                  Записаться к автору
+                </a>
+              </div>
+            )
+          }
+
+          {
+            relatedService && (
+              <div class="sidebar-card sidebar-card--sage">
+                <p class="eyebrow">Профильная услуга</p>
+                <h2 class="heading-3 sidebar-srv__title">
+                  <a href={serviceUrl(relatedService.data.category, relatedService.id)}>
+                    {typograf(relatedService.data.title)}
+                  </a>
+                </h2>
+                <p class="sidebar-srv__meta tabular">
+                  {relatedService.data.duration} · {getPrice(relatedService.data.priceId).formatted}
+                </p>
+                <a
+                  href={serviceUrl(relatedService.data.category, relatedService.id)}
+                  class="sidebar-srv__link"
+                >
+                  Описание услуги →
+                </a>
+              </div>
+            )
+          }
+        </aside>
+      </div>
+    </div>
+  </article>
+
+  <section class="section section--surface" aria-labelledby="related-posts-heading">
+    <div class="container">
+      <h2 id="related-posts-heading" class="heading-2 related-posts__title">
+        Читайте также <em>в журнале</em>
+      </h2>
+      <div class="related-posts__grid">
+        {
+          relatedArticles.map((rel) => (
+            <article class="related-post-card">
+              <span class="related-post-card__meta tabular">
+                {rel.data.category} · {formatDateRu(rel.data.publishedAt)}
+              </span>
+              <h3 class="heading-3">
+                <a href={articleUrl(rel.id)}>{typograf(rel.data.title)}</a>
+              </h3>
+              <p>{typograf(rel.data.excerpt)}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <BookingBand direction={article.data.direction} service={relatedService?.id} doctor={author?.id} />
+</BaseLayout>
+
+<style>
+  .article-header {
+    max-width: 48rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .article-header__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.1rem;
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+    margin-bottom: 0.85rem;
+  }
+
+  .article-header__cat {
+    color: var(--teal);
+    font-weight: 500;
+  }
+
+  .article-header__title {
+    margin-bottom: 1.1rem;
+  }
+
+  .article-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+
+  .article-cover {
+    max-width: 66ch;
+    margin-bottom: 2.25rem;
+  }
+
+  .article-disclaimer {
+    max-width: 66ch;
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--hairline-strong);
+    font-size: 0.88rem;
+    color: var(--ink-muted);
+  }
+
+  .article-disclaimer p {
+    margin: 0 0 0.5rem;
+  }
+
+  .article-sidebar {
+    position: sticky;
+    top: calc(var(--header-height) + 24px);
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .sidebar-card {
+    padding: 1.5rem;
+    border-radius: var(--radius-card);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--hairline);
+  }
+
+  .sidebar-card--sage {
+    background-color: var(--bg-sage-soft);
+  }
+
+  .sidebar-author {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 0.9rem;
+    align-items: center;
+    margin-bottom: 1.15rem;
+  }
+
+  .sidebar-author__name {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    line-height: 1.15;
+    margin: 0 0 0.25rem;
+  }
+
+  .sidebar-author__name a {
+    text-decoration: none;
+  }
+
+  .sidebar-author__role {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+  }
+
+  .sidebar-card__btn {
+    width: 100%;
+  }
+
+  .sidebar-srv__title {
+    margin-bottom: 0.45rem;
+  }
+
+  .sidebar-srv__title a {
+    text-decoration: none;
+  }
+
+  .sidebar-srv__meta {
+    margin: 0 0 0.9rem;
+    font-size: 0.88rem;
+    color: var(--teal);
+    font-weight: 500;
+  }
+
+  .sidebar-srv__link {
+    font-size: 0.86rem;
+    font-weight: 500;
+  }
+
+  .related-posts__title {
+    margin-bottom: 2rem;
+  }
+
+  .related-posts__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  .related-post-card {
+    padding: 1.6rem;
+    border-radius: var(--radius-card);
+    background-color: var(--bg-canvas);
+    border: 1px solid var(--hairline);
+  }
+
+  .related-post-card__meta {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .related-post-card h3 a {
+    text-decoration: none;
+  }
+
+  .related-post-card p {
+    margin: 0.65rem 0 0;
+    font-size: 0.92rem;
+    color: var(--ink-secondary);
+  }
+
+  @media (max-width: 960px) {
+    .article-layout,
+    .related-posts__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .article-sidebar {
+      position: static;
+    }
+  }
+</style>

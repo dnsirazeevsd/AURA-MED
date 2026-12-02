@@ -1,0 +1,274 @@
+---
+import AuraVisual from '../../components/AuraVisual.astro';
+import BookingBand from '../../components/BookingBand.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ClinicPhoto from '../../components/ClinicPhoto.astro';
+import LicensesBlock from '../../components/LicensesBlock.astro';
+import { withBase } from '../../config/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getSiteData } from '../../utils/data';
+import { typograf } from '../../utils/format';
+
+const { licenses } = await getSiteData();
+---
+
+<BaseLayout
+  title="О клинике и подходе"
+  description="История замысла AURA MED, принципы врачебного диалога, оснащение кабинетов и культура спокойного приёма."
+>
+  <!-- 1. STORY & ARCHITECTURE -->
+  <section class="section about-hero" aria-labelledby="about-heading">
+    <div class="container">
+      <Breadcrumbs items={[{ label: 'О клинике' }]} />
+
+      <div class="about-hero__top">
+        <p class="eyebrow">Философия AURA MED</p>
+        <h1 id="about-heading" class="heading-1 about-hero__title">
+          Пространство, где медицина <em>не торопит</em> человека
+        </h1>
+        <p class="lead about-hero__lead">
+          {
+            typograf(
+              'Мы задумали AURA MED как альтернативу шумным медицинским центрам с конвейерным расписанием и холодным больничным светом. Здесь терапия и эстетическая дерматология работают в одном спокойном ритме.'
+            )
+          }
+        </p>
+      </div>
+
+      <div class="media-frame about-hero__panorama" data-reveal>
+        <ClinicPhoto
+          photoKey="clinic-reception"
+          sizes="(max-width: 960px) 94vw, 1300px"
+          priority={true}
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. THREE PRINCIPLES (TYPOGRAPHIC ARCHITECTURAL INDEX) -->
+  <section class="section section--surface" aria-labelledby="principles-heading">
+    <div class="container about-principles">
+      <div class="about-principles__intro" data-reveal>
+        <p class="eyebrow">Правила приёма</p>
+        <h2 id="principles-heading" class="heading-2">
+          На чём держится <em>доверие</em>
+        </h2>
+      </div>
+
+      <div class="about-principles__list">
+        <article class="principle-item" data-reveal>
+          <span class="principle-item__num tabular">01</span>
+          <div>
+            <h3 class="heading-3">Достаточное время в расписании</h3>
+            <p>
+              {
+                typograf(
+                  'Первичные приёмы планируются с запасом до шестидесяти минут, а между визитами заложены паузы. Вы не пересекаетесь с очередью в коридоре, а врач не смотрит на часы во время разговора.'
+                )
+              }
+            </p>
+          </div>
+        </article>
+
+        <article class="principle-item" data-reveal>
+          <span class="principle-item__num tabular">02</span>
+          <div>
+            <h3 class="heading-3">Принцип разумной достаточности</h3>
+            <p>
+              {
+                typograf(
+                  'Мы не назначаем длинные панели анализов без показаний и не предлагаем травмирующие процедуры там, где коже сначала нужен покой и восстановление защитного барьера.'
+                )
+              }
+            </p>
+          </div>
+        </article>
+
+        <article class="principle-item" data-reveal>
+          <span class="principle-item__num tabular">03</span>
+          <div>
+            <h3 class="heading-3">Совместный взгляд терапевта и дерматолога</h3>
+            <p>
+              {
+                typograf(
+                  'Состояние кожи тесно связано со сном, обменом железа и уровнем стресса. Когда оба направления находятся под одной крышей, рекомендации не противоречат друг другу.'
+                )
+              }
+            </p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. DIALOGUE & EQUIPMENT (TWO STAGGERED REAL PHOTOS AT NATIVE SCALE) -->
+  <section class="section" aria-labelledby="equipment-heading">
+    <div class="container about-spaces">
+      <div class="about-space-row" data-reveal>
+        <div class="about-space-row__media">
+          <AuraVisual
+            photoKey="consultation-session"
+            auraPreset="mint-peach"
+            aspect="landscape"
+            sizes="(max-width: 768px) 92vw, 480px"
+          />
+        </div>
+        <div class="about-space-row__copy">
+          <p class="eyebrow">Культура консультации</p>
+          <h2 class="heading-2">Ясный язык вместо сложных терминов</h2>
+          <p>
+            {
+              typograf(
+                'На приёме специалист разбирает снимки, дерматоскопическую картину или лабораторные бланки вместе с вами на экране и проговаривает смысл каждого показателя. После встречи остаётся структурированная письменная памятка.'
+              )
+            }
+          </p>
+          <a href={withBase('/vrachi/')} class="btn btn--outline btn--sm">
+            Познакомиться с врачами
+          </a>
+        </div>
+      </div>
+
+      <div class="about-space-row about-space-row--reverse" data-reveal>
+        <div class="about-space-row__media">
+          <AuraVisual
+            photoKey="laser-device"
+            auraPreset="peach-lilac"
+            aspect="landscape"
+            sizes="(max-width: 768px) 92vw, 480px"
+          />
+        </div>
+        <div class="about-space-row__copy">
+          <p class="eyebrow">Оснащение кабинетов</p>
+          <h2 id="equipment-heading" class="heading-2">
+            Деликатные аппаратные и оптические системы
+          </h2>
+          <p>
+            {
+              typograf(
+                'Кабинеты эстетической медицины оснащены многофункциональными платформами для неабляционного лазерного обновления, селективной фототерапии с контактным охлаждением и оптической поляризационной дерматоскопии.'
+              )
+            }
+          </p>
+          <p>
+            {
+              typograf(
+                'Для всех контактных и фракционных процедур применяются одноразовые стерильные расходные материалы, вскрываемые в присутствии пациента.'
+              )
+            }
+          </p>
+          <a href={withBase('/uslugi/apparatnaya-kosmetologiya/')} class="btn btn--outline btn--sm">
+            Аппаратные протоколы
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. CONDITIONAL LICENSES BLOCK (renders nothing when licenses collection is empty) -->
+  <LicensesBlock licenses={licenses} />
+
+  <BookingBand />
+</BaseLayout>
+
+<style>
+  .about-hero__top {
+    max-width: 48rem;
+    margin-bottom: clamp(2rem, 4.5vw, 3.25rem);
+  }
+
+  .about-hero__title {
+    margin-bottom: 1.25rem;
+  }
+
+  .about-hero__panorama {
+    border-radius: var(--radius-hero);
+    aspect-ratio: 16 / 9;
+    max-height: 620px;
+  }
+
+  .about-principles {
+    display: grid;
+    grid-template-columns: minmax(240px, 0.8fr) minmax(0, 1.4fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+
+  .about-principles__list {
+    border-top: 1px solid var(--hairline-strong);
+  }
+
+  .principle-item {
+    padding-block: 1.75rem;
+    border-bottom: 1px solid var(--hairline);
+    display: grid;
+    grid-template-columns: 54px minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  .principle-item__num {
+    font-family: var(--font-display);
+    font-size: 1.85rem;
+    line-height: 1;
+    color: var(--teal);
+  }
+
+  .principle-item h3 {
+    margin-bottom: 0.5rem;
+  }
+
+  .principle-item p {
+    margin: 0;
+    color: var(--ink-secondary);
+  }
+
+  .about-spaces {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(3rem, 6vw, 5rem);
+  }
+
+  .about-space-row {
+    display: grid;
+    grid-template-columns: minmax(260px, 480px) minmax(0, 1fr);
+    gap: clamp(2rem, 4.5vw, 4rem);
+    align-items: center;
+  }
+
+  .about-space-row--reverse {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 480px);
+  }
+
+  .about-space-row--reverse .about-space-row__media {
+    order: 2;
+    justify-self: end;
+  }
+
+  .about-space-row__media {
+    max-width: 480px;
+    width: 100%;
+  }
+
+  .about-space-row__copy h2 {
+    margin-bottom: 1rem;
+  }
+
+  .about-space-row__copy p {
+    margin: 0 0 1.15rem;
+    color: var(--ink-secondary);
+    max-width: 58ch;
+  }
+
+  @media (max-width: 920px) {
+    .about-principles,
+    .about-space-row,
+    .about-space-row--reverse {
+      grid-template-columns: 1fr;
+    }
+
+    .about-space-row--reverse .about-space-row__media {
+      order: 0;
+      justify-self: start;
+    }
+  }
+</style>
