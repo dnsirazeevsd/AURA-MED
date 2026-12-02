@@ -1,0 +1,105 @@
+---
+import { toAbsoluteUrl, withBase } from '../config/site';
+
+export interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  items: Crumb[];
+  onDark?: boolean;
+}
+
+const { items, onDark = false } = Astro.props;
+const fullTrail: Crumb[] = [{ label: 'Главная', href: '/' }, ...items];
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: fullTrail.map((item, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 1,
+    name: item.label,
+    ...(item.href ? { item: toAbsoluteUrl(item.href) } : {}),
+  })),
+};
+---
+
+<nav class:list={['breadcrumbs', { 'breadcrumbs--dark': onDark }]} aria-label="Хлебные крошки">
+  <ol class="breadcrumbs__list">
+    {
+      fullTrail.map((item, idx) => {
+        const isLast = idx === fullTrail.length - 1;
+        return (
+          <li class="breadcrumbs__item">
+            {item.href && !isLast ? (
+              <a href={withBase(item.href)} class="breadcrumbs__link">
+                {item.label}
+              </a>
+            ) : (
+              <span class="breadcrumbs__current" aria-current="page">
+                {item.label}
+              </span>
+            )}
+          </li>
+        );
+      })
+    }
+  </ol>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
+</nav>
+
+<style>
+  .breadcrumbs {
+    margin-bottom: 1.5rem;
+  }
+
+  .breadcrumbs__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.55rem;
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+  }
+
+  .breadcrumbs__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .breadcrumbs__item + .breadcrumbs__item::before {
+    content: '/';
+    opacity: 0.42;
+    font-size: 0.78rem;
+  }
+
+  .breadcrumbs__link {
+    text-decoration: none;
+    color: var(--ink-muted);
+  }
+
+  .breadcrumbs__link:hover {
+    color: var(--teal);
+    text-decoration: underline;
+  }
+
+  .breadcrumbs__current {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .breadcrumbs--dark .breadcrumbs__list,
+  .breadcrumbs--dark .breadcrumbs__link {
+    color: var(--teal-on-dark-muted);
+  }
+
+  .breadcrumbs--dark .breadcrumbs__current {
+    color: var(--bg-surface);
+  }
+</style>

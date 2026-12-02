@@ -1,0 +1,102 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { withBase } from '../config/site';
+import { formatDateRu, typograf } from '../utils/format';
+
+interface Props {
+  reviews: CollectionEntry<'reviews'>[];
+  showAllLink?: boolean;
+}
+
+const { reviews, showAllLink = true } = Astro.props;
+---
+
+{
+  reviews.length > 0 && (
+    <section class="section reviews-section" aria-labelledby="reviews-heading">
+      <div class="container">
+        <div class="reviews-section__head" data-reveal>
+          <div>
+            <p class="eyebrow">Впечатления пациентов</p>
+            <h2 id="reviews-heading" class="heading-2">
+              Слова тех, кто был <em>на приёме</em>
+            </h2>
+          </div>
+          {showAllLink && (
+            <a href={withBase('/otzyvy/')} class="btn btn--outline btn--sm">
+              Все отзывы
+            </a>
+          )}
+        </div>
+
+        <div class="reviews-section__grid">
+          {reviews.slice(0, 4).map((rev) => (
+            <article class="review-entry" data-direction={rev.data.direction} data-reveal>
+              <p class="review-entry__text">{typograf(rev.data.text)}</p>
+              <footer class="review-entry__meta">
+                <span class="review-entry__author">{rev.data.author}</span>
+                <span class="review-entry__date tabular">{formatDateRu(rev.data.publishedAt)}</span>
+              </footer>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .reviews-section__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .reviews-section__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  .review-entry {
+    padding: 1.75rem;
+    border-radius: var(--radius-card);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--hairline);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.25rem;
+  }
+
+  .review-entry__text {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--ink-secondary);
+  }
+
+  .review-entry__meta {
+    padding-top: 1rem;
+    border-top: 1px solid var(--hairline);
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+  }
+
+  .review-entry__author {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  @media (max-width: 768px) {
+    .reviews-section__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

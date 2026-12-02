@@ -1,0 +1,42 @@
+---
+import { Picture } from 'astro:assets';
+import { getPhoto, type PhotoKey } from '../utils/photos';
+
+interface Props {
+  photoKey: PhotoKey | string;
+  sizes?: string;
+  priority?: boolean;
+  class?: string;
+  imgClass?: string;
+  altOverride?: string;
+}
+
+const {
+  photoKey,
+  sizes = '(max-width: 768px) 92vw, 520px',
+  priority = false,
+  class: pictureClass = '',
+  imgClass = '',
+  altOverride,
+} = Astro.props;
+
+const asset = getPhoto(photoKey);
+---
+
+{
+  asset && (
+    <Picture
+      src={asset.image}
+      widths={asset.widths}
+      sizes={sizes}
+      formats={['avif', 'webp']}
+      fallbackFormat="jpg"
+      alt={altOverride ?? asset.alt}
+      loading={priority ? 'eager' : 'lazy'}
+      decoding={priority ? 'sync' : 'async'}
+      fetchpriority={priority ? 'high' : 'auto'}
+      pictureAttributes={{ class: pictureClass }}
+      class:list={['photo-grade', imgClass]}
+    />
+  )
+}

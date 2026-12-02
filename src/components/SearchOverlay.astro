@@ -1,0 +1,188 @@
+---
+import { withBase } from '../config/site';
+---
+
+<div
+  class="search-overlay"
+  id="search-overlay"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="search-overlay-title"
+  data-search-index={withBase('/search-index.json')}
+  data-search-page={withBase('/poisk/')}
+  hidden
+>
+  <div class="search-overlay__backdrop" data-search-close></div>
+
+  <div class="search-overlay__panel">
+    <div class="search-overlay__head">
+      <h2 id="search-overlay-title" class="heading-3">Поиск по клинике</h2>
+      <button
+        type="button"
+        class="search-overlay__close"
+        aria-label="Закрыть окно поиска"
+        data-search-close
+      >
+        Закрыть · Esc
+      </button>
+    </div>
+
+    <form action={withBase('/poisk/')} method="get" class="search-overlay__form" role="search">
+      <label for="global-search-input" class="sr-only">
+        Введите название услуги, фамилию врача или вопрос
+      </label>
+      <input
+        id="global-search-input"
+        name="q"
+        type="search"
+        class="search-overlay__input"
+        placeholder="Например: дерматоскопия, чекап, Волкова, сон…"
+        autocomplete="off"
+        data-search-input
+      />
+      <button type="submit" class="btn btn--primary btn--sm">Найти</button>
+    </form>
+
+    <p class="search-overlay__status" aria-live="polite" data-search-status>
+      Начните вводить запрос — поиск работает по услугам, врачам, прайс-листу, журналу и частым
+      вопросам.
+    </p>
+
+    <div class="search-overlay__results" data-search-results></div>
+  </div>
+</div>
+
+<style>
+  .search-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 140;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: clamp(1rem, 6vh, 4.5rem) var(--gutter) 2rem;
+  }
+
+  .search-overlay[hidden] {
+    display: none;
+  }
+
+  .search-overlay__backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 32, 31, 0.42);
+    backdrop-filter: blur(4px);
+  }
+
+  .search-overlay__panel {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 760px;
+    max-height: calc(100dvh - 4rem);
+    overflow-y: auto;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--hairline-strong);
+    border-radius: var(--radius-frame);
+    padding: clamp(1.25rem, 3vw, 2rem);
+    box-shadow: 0 32px 80px rgba(20, 32, 31, 0.18);
+  }
+
+  .search-overlay__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .search-overlay__close {
+    padding: 0.42rem 0.85rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--hairline-strong);
+    background: var(--bg-canvas);
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+    cursor: pointer;
+  }
+
+  .search-overlay__close:hover {
+    border-color: var(--teal);
+    color: var(--ink);
+  }
+
+  .search-overlay__form {
+    display: flex;
+    gap: 0.65rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .search-overlay__input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.85rem 1.1rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--hairline-strong);
+    background-color: var(--bg-canvas);
+    font-size: 1rem;
+  }
+
+  .search-overlay__status {
+    margin: 0 0 0.85rem;
+    font-size: 0.84rem;
+    color: var(--ink-muted);
+  }
+
+  .search-overlay__results {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .search-overlay__results :global(.search-hit) {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.8rem 1rem;
+    border-radius: 14px;
+    border: 1px solid var(--hairline);
+    background-color: var(--bg-canvas);
+    text-decoration: none;
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .search-overlay__results :global(.search-hit:hover),
+  .search-overlay__results :global(.search-hit.is-focused) {
+    border-color: var(--teal);
+    background-color: var(--bg-sage-soft);
+  }
+
+  .search-overlay__results :global(.search-hit__title) {
+    display: block;
+    font-weight: 500;
+    color: var(--ink);
+    font-size: 0.95rem;
+  }
+
+  .search-overlay__results :global(.search-hit__snippet) {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+    margin-top: 0.18rem;
+  }
+
+  .search-overlay__results :global(.search-hit__badge) {
+    flex-shrink: 0;
+    font-size: 0.72rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--teal);
+  }
+
+  @media (max-width: 560px) {
+    .search-overlay__form {
+      flex-direction: column;
+    }
+  }
+</style>
