@@ -1,0 +1,259 @@
+---
+import BookingBand from '../../components/BookingBand.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { withBase } from '../../config/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { articleUrl, doctorUrl, getSiteData, serviceUrl } from '../../utils/data';
+
+const { services, doctors, articles } = await getSiteData();
+
+const typeFilters = [
+  { id: 'all', label: 'Все разделы' },
+  { id: 'service', label: 'Услуги' },
+  { id: 'doctor', label: 'Врачи' },
+  { id: 'price', label: 'Прайс-лист' },
+  { id: 'article', label: 'Журнал' },
+  { id: 'faq', label: 'Вопросы' },
+];
+---
+
+<BaseLayout
+  title="Поиск по сайту"
+  description="Быстрый поиск по услугам, врачам, прайс-листу, статьям журнала и частым вопросам клиники AURA MED."
+>
+  <section
+    class="section search-page"
+    data-search-page-root
+    data-index-url={withBase('/search-index.json')}
+    aria-labelledby="search-page-heading"
+  >
+    <div class="container">
+      <Breadcrumbs items={[{ label: 'Поиск' }]} />
+
+      <header class="search-page__head">
+        <p class="eyebrow">Мгновенный указатель</p>
+        <h1 id="search-page-heading" class="heading-1">
+          Поиск <em>по клинике</em>
+        </h1>
+      </header>
+
+      <form action={withBase('/poisk/')} method="get" class="search-page__bar" role="search">
+        <label for="standalone-search-input" class="sr-only">Поисковый запрос</label>
+        <input
+          id="standalone-search-input"
+          name="q"
+          type="search"
+          class="field__input search-page__input"
+          placeholder="Введите название услуги, фамилию специалиста или тему…"
+          autocomplete="off"
+          data-page-search-input
+        />
+        <button type="submit" class="btn btn--primary">Найти</button>
+      </form>
+
+      <div class="search-page__pills" role="group" aria-label="Тип материала">
+        {
+          typeFilters.map((tf, idx) => (
+            <button
+              type="button"
+              class:list={['sp-pill', { 'is-active': idx === 0 }]}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+              data-search-type={tf.id}
+            >
+              {tf.label}
+            </button>
+          ))
+        }
+      </div>
+
+      <p class="search-page__status" aria-live="polite" data-page-search-status>
+        Введите ключевое слово выше или выберите нужный раздел из указателя ниже.
+      </p>
+
+      <div class="search-page__results" data-page-search-results></div>
+
+      <!-- Static directory fallback (always works without JS too!) -->
+      <div class="search-directory" data-page-search-directory>
+        <div class="search-directory__col">
+          <h2 class="heading-3">Услуги клиники</h2>
+          <ul>
+            {
+              services.map((s) => (
+                <li>
+                  <a href={serviceUrl(s.data.category, s.id)}>{s.data.title}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="search-directory__col">
+          <h2 class="heading-3">Специалисты</h2>
+          <ul>
+            {
+              doctors.map((d) => (
+                <li>
+                  <a href={doctorUrl(d.id)}>
+                    {d.data.name} — {d.data.role}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="search-directory__col">
+          <h2 class="heading-3">Статьи журнала</h2>
+          <ul>
+            {
+              articles.map((a) => (
+                <li>
+                  <a href={articleUrl(a.id)}>{a.data.title}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <script src="../../scripts/search-page.ts"></script>
+  </section>
+
+  <BookingBand />
+</BaseLayout>
+
+<style>
+  .search-page__head {
+    margin-bottom: 1.75rem;
+  }
+
+  .search-page__bar {
+    display: flex;
+    gap: 0.75rem;
+    max-width: 48rem;
+    margin-bottom: 1.15rem;
+  }
+
+  .search-page__input {
+    border-radius: var(--radius-pill);
+    padding-inline: 1.35rem;
+  }
+
+  .search-page__pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .sp-pill {
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--hairline-strong);
+    background-color: var(--bg-surface);
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+
+  .sp-pill.is-active {
+    background-color: var(--teal);
+    border-color: var(--teal);
+    color: var(--bg-surface);
+  }
+
+  .search-page__status {
+    margin: 0 0 1.75rem;
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+  }
+
+  .search-page__results {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    max-width: 52rem;
+  }
+
+  .search-page__results :global(.sp-result__link) {
+    display: block;
+    padding: 1.25rem 1.45rem;
+    border-radius: var(--radius-card);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--hairline);
+    text-decoration: none;
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .search-page__results :global(.sp-result__link:hover) {
+    border-color: var(--teal);
+  }
+
+  .search-page__results :global(.sp-result__badge) {
+    display: inline-block;
+    font-size: 0.74rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 0.35rem;
+  }
+
+  .search-page__results :global(.sp-result__title) {
+    margin-bottom: 0.35rem;
+  }
+
+  .search-page__results :global(.sp-result__snippet) {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--ink-secondary);
+  }
+
+  .search-directory {
+    margin-top: 2rem;
+    padding-top: 2.25rem;
+    border-top: 1px solid var(--hairline-strong);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+  }
+
+  .search-directory[hidden] {
+    display: none;
+  }
+
+  .search-directory__col h2 {
+    margin-bottom: 1rem;
+  }
+
+  .search-directory__col ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .search-directory__col a {
+    font-size: 0.91rem;
+    text-decoration: none;
+    color: var(--ink-secondary);
+  }
+
+  .search-directory__col a:hover {
+    color: var(--teal);
+    text-decoration: underline;
+  }
+
+  @media (max-width: 880px) {
+    .search-directory {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .search-page__bar {
+      flex-direction: column;
+    }
+  }
+</style>
