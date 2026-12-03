@@ -16,15 +16,15 @@ import { typograf } from '../../utils/format';
 
       <div class="contacts-head">
         <div>
-          <p class="eyebrow">{siteConfig.contacts.city}</p>
+          <p class="eyebrow">{siteConfig.contacts.city} · Садовый двор</p>
           <h1 id="contacts-heading" class="heading-1">
-            Контакты и <em>маршрут до клиники</em>
+            Координаты и маршрут до клиники
           </h1>
         </div>
         <p class="lead">
           {
             typograf(
-              'Клиника расположена на первом этаже исторического здания с выходом в тихий внутренний сад. Приём ведётся по предварительной записи.'
+              'Практика расположена на первом этаже исторического дома с отдельным входом из тихого внутреннего сада. Приём ведётся по предварительной записи.'
             )
           }
         </p>
@@ -38,7 +38,7 @@ import { typograf } from '../../utils/format';
               <dd>{siteConfig.contacts.addressLine}</dd>
             </div>
             <div class="contacts-dl__item">
-              <dt>Телефон ресепшен</dt>
+              <dt>Телефон службы записи</dt>
               <dd>
                 <a href={siteConfig.contacts.phoneHref} class="contacts-dl__phone tabular">
                   {siteConfig.contacts.phoneFormatted}
@@ -52,11 +52,11 @@ import { typograf } from '../../utils/format';
               </dd>
             </div>
             <div class="contacts-dl__item">
-              <dt>Режим работы</dt>
+              <dt>Часы работы</dt>
               <dd>{siteConfig.hours.display}</dd>
             </div>
             <div class="contacts-dl__item">
-              <dt>Как зайти</dt>
+              <dt>Вход в клинику</dt>
               <dd>{typograf(siteConfig.contacts.entranceNote)}</dd>
             </div>
             <div class="contacts-dl__item">
@@ -66,96 +66,154 @@ import { typograf } from '../../utils/format';
           </dl>
         </div>
 
-        <!-- Architectural schematic map placeholder (zero third-party map embeds) -->
-        <figure class="map-placeholder" aria-label="Схематичный план расположения клиники">
+        <!-- Architectural Site Plan SVG (zero third-party map embeds) -->
+        <figure class="site-plan" aria-label="Архитектурная схема расположения клиники">
           <svg
-            viewBox="0 0 680 440"
-            class="map-placeholder__svg"
+            viewBox="0 0 680 460"
+            class="site-plan__svg"
             role="img"
             aria-labelledby="map-svg-title"
           >
             <title id="map-svg-title">
-              Схема прохода к входу AURA MED со стороны Примерной набережной
+              Архитектурная схема прохода к входу AURA MED со стороны Примерной набережной
             </title>
-            <rect width="680" height="440" fill="#EFEAE1" />
+            <rect width="680" height="460" fill="#EAE3D5" />
+
+            <!-- Architectural grid hairlines -->
+            <line x1="0" y1="170" x2="680" y2="170" stroke="#191816" stroke-opacity="0.08" />
+            <line x1="236" y1="0" x2="236" y2="460" stroke="#191816" stroke-opacity="0.08" />
+
             <!-- Water embankment -->
-            <path d="M0 0 H680 V96 Q340 116 0 92 Z" fill="#DDE8E2" />
-            <text x="36" y="54" font-family="sans-serif" font-size="13" fill="#4B5E5B" letter-spacing="2">
+            <path d="M0 0 H680 V92 Q340 108 0 88 Z" fill="#D8DDD3" />
+            <text
+              x="36"
+              y="52"
+              font-family="sans-serif"
+              font-size="11"
+              fill="#4E614E"
+              letter-spacing="2.5"
+            >
               АКВАТОРИЯ НАБЕРЕЖНОЙ
             </text>
 
-            <!-- Street -->
-            <path d="M0 108 Q340 130 680 112 L680 156 Q340 174 0 152 Z" fill="#FFFDFA" />
-            <text x="36" y="138" font-family="sans-serif" font-size="13" fill="#364745">
-              Примерная набережная
+            <!-- Embankment street -->
+            <path d="M0 104 Q340 122 680 106 L680 152 Q340 168 0 148 Z" fill="#FAF8F3" />
+            <text
+              x="36"
+              y="134"
+              font-family="sans-serif"
+              font-size="12"
+              fill="#3C3A35"
+              letter-spacing="1"
+            >
+              ПРИМЕРНАЯ НАБЕРЕЖНАЯ
             </text>
 
-            <!-- Side lane -->
-            <rect x="218" y="150" width="44" height="290" fill="#FFFDFA" />
+            <!-- Archway passage -->
+            <rect x="218" y="148" width="40" height="312" fill="#FAF8F3" />
 
-            <!-- Courtyard blocks -->
-            <rect x="36" y="186" width="154" height="214" rx="18" fill="#E4DDD2" />
-            <rect x="292" y="186" width="352" height="214" rx="22" fill="#E4DDD2" />
-            <rect x="326" y="218" width="284" height="150" rx="16" fill="#E9F0EC" />
+            <!-- Architectural building footprints -->
+            <rect
+              x="36"
+              y="188"
+              width="156"
+              height="232"
+              fill="#DFD7C6"
+              stroke="#191816"
+              stroke-opacity="0.16"
+            />
+            <rect
+              x="286"
+              y="188"
+              width="358"
+              height="232"
+              fill="#DFD7C6"
+              stroke="#191816"
+              stroke-opacity="0.16"
+            />
 
-            <!-- Pedestrian dashed route -->
+            <!-- Inner Garden Courtyard -->
+            <rect
+              x="320"
+              y="222"
+              width="290"
+              height="164"
+              fill="#E2E6DC"
+              stroke="#3A4A3A"
+              stroke-opacity="0.24"
+            />
+
+            <!-- Pedestrian route -->
             <path
-              d="M240 144 V292 H380"
-              stroke="#0F4C4A"
-              stroke-width="2.5"
-              stroke-dasharray="6 6"
+              d="M238 140 V304 H392"
+              stroke="#3A4A3A"
+              stroke-width="2"
+              stroke-dasharray="5 5"
               fill="none"
             />
 
-            <!-- Clinic pin -->
-            <circle cx="412" cy="292" r="28" fill="#F6C9B0" fill-opacity="0.65" />
-            <circle cx="412" cy="292" r="11" fill="#0F4C4A" />
-            <circle cx="412" cy="292" r="4" fill="#FFFDFA" />
+            <!-- Entrance marker -->
+            <rect x="394" y="292" width="24" height="24" fill="#3A4A3A" />
             <text
-              x="434"
-              y="289"
+              x="406"
+              y="309"
+              text-anchor="middle"
               font-family="serif"
-              font-size="20"
-              font-weight="600"
-              fill="#14201F"
+              font-size="14"
+              fill="#F5F1E9"
+            >
+              A
+            </text>
+
+            <text
+              x="432"
+              y="301"
+              font-family="serif"
+              font-size="21"
+              font-weight="500"
+              letter-spacing="2"
+              fill="#191816"
             >
               AURA MED
             </text>
-            <text x="434" y="310" font-family="sans-serif" font-size="12" fill="#4B5E5B">
-              д. 0, корп. 1 · Садовый двор
+            <text x="432" y="322" font-family="sans-serif" font-size="11.5" fill="#6B665D">
+              д. 0, корп. 1 · Садовый двор, 1 этаж
             </text>
           </svg>
-          <figcaption class="map-placeholder__caption">
-            Схема ориентиров: поворот в арку между домами с Примерной набережной во внутренний сад.
+          <figcaption class="site-plan__caption">
+            <span class="folio-num">План.</span>
+            <span>
+              Поворот с Примерной набережной в пешеходную арку во внутренний сад; вход без ступеней.
+            </span>
           </figcaption>
         </figure>
       </div>
     </div>
   </section>
 
-  <!-- CONTACT FORM SECTION -->
+  <!-- CONCIERGE INQUIRY FORM -->
   <section
-    class="section section--surface"
+    class="section section--paper"
     data-contact-root
     data-endpoint={siteConfig.formEndpoint}
     aria-labelledby="feedback-heading"
   >
     <div class="container contact-form-layout">
       <div>
-        <p class="eyebrow">Обратная связь</p>
+        <p class="eyebrow">Письменное обращение</p>
         <h2 id="feedback-heading" class="heading-2">
-          Напишите <em>администратору</em>
+          Написать администратору клиники
         </h2>
         <p class="lead contact-form-lead">
           {
             typograf(
-              'Задайте организационный вопрос о подготовке к приёму, документах или оформлении именного сертификата.'
+              'Задайте организационный вопрос о подготовке к приёму, документах или оформлении именного сертификата заботы.'
             )
           }
         </p>
       </div>
 
-      <div class="contact-card">
+      <div class="contact-sheet">
         <form class="contact-form" data-contact-form novalidate>
           <!-- Honeypot -->
           <div class="hp-trap" aria-hidden="true">
@@ -169,33 +227,35 @@ import { typograf } from '../../utils/format';
             />
           </div>
 
-          <div class="field">
-            <label for="cf-name" class="field__label">Ваше имя *</label>
-            <input
-              id="cf-name"
-              name="name"
-              type="text"
-              class="field__input"
-              placeholder="Екатерина"
-              autocomplete="name"
-              required
-              aria-describedby="cf-err-name"
-            />
-            <span id="cf-err-name" class="field__error" data-contact-err="name"></span>
-          </div>
+          <div class="contact-form__row">
+            <div class="field">
+              <label for="cf-name" class="field__label">Ваше имя *</label>
+              <input
+                id="cf-name"
+                name="name"
+                type="text"
+                class="field__input"
+                placeholder="Екатерина"
+                autocomplete="name"
+                required
+                aria-describedby="cf-err-name"
+              />
+              <span id="cf-err-name" class="field__error" data-contact-err="name"></span>
+            </div>
 
-          <div class="field">
-            <label for="cf-contact" class="field__label">Телефон или электронная почта *</label>
-            <input
-              id="cf-contact"
-              name="contact"
-              type="text"
-              class="field__input"
-              placeholder="+7 (900) 000-00-00 или mail@example.com"
-              required
-              aria-describedby="cf-err-contact"
-            />
-            <span id="cf-err-contact" class="field__error" data-contact-err="contact"></span>
+            <div class="field">
+              <label for="cf-contact" class="field__label">Телефон или эл. почта *</label>
+              <input
+                id="cf-contact"
+                name="contact"
+                type="text"
+                class="field__input"
+                placeholder="+7 (900) 000-00-00 или mail@example.com"
+                required
+                aria-describedby="cf-err-contact"
+              />
+              <span id="cf-err-contact" class="field__error" data-contact-err="contact"></span>
+            </div>
           </div>
 
           <div class="field">
@@ -231,7 +291,7 @@ import { typograf } from '../../utils/format';
                 aria-describedby="cf-err-consent"
               />
               <span>
-                Соглашаюсь с
+                Соглашаюсь с{' '}
                 <a href={withBase('/politika-konfidencialnosti/')}>
                   политикой конфиденциальности
                 </a>
@@ -240,9 +300,11 @@ import { typograf } from '../../utils/format';
             <span id="cf-err-consent" class="field__error" data-contact-err="consent"></span>
           </div>
 
-          <button type="submit" class="btn btn--primary" data-contact-submit>
-            {siteConfig.formEndpoint ? 'Отправить обращение' : 'Подготовить обращение'}
-          </button>
+          <div>
+            <button type="submit" class="btn btn--primary" data-contact-submit>
+              {siteConfig.formEndpoint ? 'Отправить обращение' : 'Подготовить обращение'}
+            </button>
+          </div>
         </form>
 
         <div class="contact-result" data-contact-result hidden>
@@ -280,16 +342,18 @@ import { typograf } from '../../utils/format';
 <style>
   .contacts-head {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
     gap: 2rem;
     align-items: end;
-    margin-bottom: 2.75rem;
+    padding-bottom: 2.25rem;
+    margin-bottom: 2.5rem;
+    border-bottom: 1px solid var(--hairline-strong);
   }
 
   .contacts-grid {
     display: grid;
-    grid-template-columns: minmax(280px, 0.9fr) minmax(0, 1.25fr);
-    gap: clamp(2rem, 4.5vw, 3.75rem);
+    grid-template-columns: minmax(280px, 0.88fr) minmax(0, 1.25fr);
+    gap: clamp(2rem, 4.5vw, 4rem);
     align-items: start;
   }
 
@@ -299,13 +363,13 @@ import { typograf } from '../../utils/format';
   }
 
   .contacts-dl__item {
-    padding-block: 1rem;
+    padding-block: 1.05rem;
     border-bottom: 1px solid var(--hairline);
   }
 
   .contacts-dl dt {
-    font-size: 0.76rem;
-    letter-spacing: 0.09em;
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--ink-muted);
     margin-bottom: 0.25rem;
@@ -314,31 +378,33 @@ import { typograf } from '../../utils/format';
   .contacts-dl dd {
     margin: 0;
     color: var(--ink);
-    font-size: 0.98rem;
+    font-size: 0.96rem;
+    line-height: 1.5;
   }
 
   .contacts-dl__phone {
     font-family: var(--font-display);
-    font-size: 1.55rem;
+    font-size: 1.65rem;
     text-decoration: none;
   }
 
-  .map-placeholder {
+  .site-plan {
     margin: 0;
-    border-radius: var(--radius-frame);
-    overflow: hidden;
     border: 1px solid var(--hairline-strong);
-    background-color: var(--bg-surface);
+    background-color: var(--bg-paper);
   }
 
-  .map-placeholder__svg {
+  .site-plan__svg {
     width: 100%;
     height: auto;
   }
 
-  .map-placeholder__caption {
+  .site-plan__caption {
     padding: 0.95rem 1.25rem;
-    font-size: 0.84rem;
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    font-size: 0.82rem;
     color: var(--ink-muted);
     border-top: 1px solid var(--hairline);
   }
@@ -346,26 +412,31 @@ import { typograf } from '../../utils/format';
   /* Form layout */
   .contact-form-layout {
     display: grid;
-    grid-template-columns: minmax(260px, 0.85fr) minmax(0, 1.25fr);
-    gap: clamp(2rem, 5vw, 4rem);
+    grid-template-columns: minmax(260px, 0.82fr) minmax(0, 1.28fr);
+    gap: clamp(2rem, 5vw, 4.25rem);
     align-items: start;
   }
 
   .contact-form-lead {
-    margin-top: 1rem;
+    margin-top: 1.1rem;
   }
 
-  .contact-card {
+  .contact-sheet {
     background-color: var(--bg-canvas);
     border: 1px solid var(--hairline-strong);
-    border-radius: var(--radius-frame);
-    padding: clamp(1.35rem, 3vw, 2.25rem);
+    padding: clamp(1.5rem, 3.2vw, 2.5rem);
   }
 
   .contact-form {
     display: flex;
     flex-direction: column;
-    gap: 1.05rem;
+    gap: 1.15rem;
+  }
+
+  .contact-form__row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.1rem;
   }
 
   .contact-form[hidden],
@@ -384,7 +455,7 @@ import { typograf } from '../../utils/format';
 
   .contact-consent input {
     margin-top: 0.25rem;
-    accent-color: var(--teal);
+    accent-color: var(--olive);
   }
 
   .contact-result__title {
@@ -400,15 +471,14 @@ import { typograf } from '../../utils/format';
 
   .contact-result__pre {
     margin: 0 0 1.35rem;
-    padding: 1rem 1.15rem;
-    border-radius: 14px;
-    background-color: var(--bg-surface);
+    padding: 1.05rem 1.2rem;
+    background-color: var(--bg-paper);
     border: 1px solid var(--hairline);
     white-space: pre-wrap;
     word-break: break-word;
     font-family: var(--font-sans);
     font-size: 0.88rem;
-    line-height: 1.55;
+    line-height: 1.58;
   }
 
   .contact-result__actions {
@@ -421,8 +491,10 @@ import { typograf } from '../../utils/format';
   .contact-result__back {
     background: none;
     border: 0;
-    padding: 0.45rem 0.65rem;
-    font-size: 0.85rem;
+    padding: 0.45rem 0.6rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
     color: var(--ink-muted);
     text-decoration: underline;
     cursor: pointer;
@@ -431,7 +503,7 @@ import { typograf } from '../../utils/format';
   .contact-result__status {
     margin: 0.8rem 0 0;
     font-size: 0.86rem;
-    color: var(--teal);
+    color: var(--olive);
     font-weight: 500;
   }
 
@@ -439,6 +511,12 @@ import { typograf } from '../../utils/format';
     .contacts-head,
     .contacts-grid,
     .contact-form-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .contact-form__row {
       grid-template-columns: 1fr;
     }
   }

@@ -52,7 +52,13 @@ const schema = {
 
 <style>
   .breadcrumbs {
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.75rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .breadcrumbs--dark {
+    border-bottom-color: var(--hairline-on-dark);
   }
 
   .breadcrumbs__list {
@@ -62,21 +68,22 @@ const schema = {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.45rem 0.55rem;
-    font-size: 0.85rem;
+    gap: 0.45rem 0.65rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
     color: var(--ink-muted);
   }
 
   .breadcrumbs__item {
     display: inline-flex;
     align-items: center;
-    gap: 0.55rem;
+    gap: 0.65rem;
   }
 
   .breadcrumbs__item + .breadcrumbs__item::before {
     content: '/';
-    opacity: 0.42;
-    font-size: 0.78rem;
+    opacity: 0.36;
   }
 
   .breadcrumbs__link {
@@ -85,8 +92,7 @@ const schema = {
   }
 
   .breadcrumbs__link:hover {
-    color: var(--teal);
-    text-decoration: underline;
+    color: var(--olive);
   }
 
   .breadcrumbs__current {
@@ -96,10 +102,10 @@ const schema = {
 
   .breadcrumbs--dark .breadcrumbs__list,
   .breadcrumbs--dark .breadcrumbs__link {
-    color: var(--teal-on-dark-muted);
+    color: var(--on-dark-muted);
   }
 
   .breadcrumbs--dark .breadcrumbs__current {
-    color: var(--bg-surface);
+    color: var(--on-dark);
   }
 </style>

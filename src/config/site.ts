@@ -119,7 +119,7 @@ export const siteConfig = {
       'Частная клиника спокойной медицины в Санкт-Петербурге: эстетическая косметология и дерматология, превентивная терапия, чекапы и бережные консультации.',
     locale: 'ru_RU',
     ogImage: '/og-default.jpg',
-    themeColor: '#F7F3EE',
+    themeColor: '#F5F1E9',
   },
 } as const;
 

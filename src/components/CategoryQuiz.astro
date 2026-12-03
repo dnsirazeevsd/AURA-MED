@@ -37,36 +37,39 @@ const payload = Object.fromEntries(
 );
 ---
 
-<section class="section section--sage quiz-section" id={id} aria-labelledby={`${id}-heading`}>
+<section class="section section--sand quiz-section" id={id} aria-labelledby={`${id}-heading`}>
   <div class="container quiz-section__layout" data-quiz-root>
     <div class="quiz-section__intro" data-reveal>
-      <p class="eyebrow">Спокойная навигация</p>
-      <h2 id={`${id}-heading`} class="heading-2">
-        Подберите подходящий <em>раздел услуг</em> за минуту
+      <p class="eyebrow">Клинический ориентир</p>
+      <h2 id={`${id}-heading`} class="heading-2 quiz-section__heading">
+        Навигация по отделениям <em>перед первым визитом</em>
       </h2>
       <p class="lead quiz-section__lead">
         {
           typograf(
-            'Ответьте на три коротких ориентирующих вопроса — мы подскажем категорию, с которой удобнее начать знакомство с клиникой.'
+            'Три коротких вопроса помогут определить профильное отделение, с которого спокойнее и разумнее начать знакомство с практикой.'
           )
         }
       </p>
       <p class="medical-notice quiz-section__note">
-        Результат носит справочный характер и не заменяет очную консультацию врача.
+        Ориентир носит справочный характер и не заменяет очную консультацию врача.
       </p>
     </div>
 
-    <div class="quiz-card" data-reveal>
+    <div class="quiz-panel" data-reveal>
       <!-- Progressive fallback when JS is disabled -->
       <div class="quiz-nojs" data-quiz-nojs>
-        <p class="quiz-nojs__title">Выберите близкую задачу из четырёх разделов:</p>
+        <p class="quiz-nojs__title">Выберите близкую задачу из четырёх отделений:</p>
         <ul class="quiz-nojs__list">
           {
-            categories.map((cat) => (
+            categories.map((cat, idx) => (
               <li>
                 <a href={categoryUrl(cat.id)} class="quiz-nojs__link">
-                  <strong>{cat.data.title}</strong>
-                  <span>{typograf(cat.data.quizSummary)}</span>
+                  <span class="quiz-nojs__idx tabular">0{idx + 1}</span>
+                  <div>
+                    <strong>{cat.data.title}</strong>
+                    <span>{typograf(cat.data.quizSummary)}</span>
+                  </div>
                 </a>
               </li>
             ))
@@ -76,8 +79,9 @@ const payload = Object.fromEntries(
 
       <!-- Interactive 3-question flow -->
       <div class="quiz-interactive" data-quiz-interactive hidden>
-        <div class="quiz-card__meta">
-          <span class="quiz-card__step tabular" data-quiz-progress>Вопрос 1 из 3</span>
+        <div class="quiz-panel__meta">
+          <span class="quiz-panel__step tabular" data-quiz-progress>Вопрос 1 из 3</span>
+          <span class="quiz-panel__folio">AURA MED · Ориентир</span>
         </div>
 
         <fieldset class="quiz-step" data-quiz-step>
@@ -85,6 +89,7 @@ const payload = Object.fromEntries(
           <div class="quiz-step__options">
             <label class="quiz-option">
               <input type="radio" name={`q1-${id}`} value="skin" />
+              <span class="quiz-option__letter" aria-hidden="true">I</span>
               <span class="quiz-option__body">
                 <span class="quiz-option__title">Качество, тон и спокойствие кожи</span>
                 <span class="quiz-option__hint">
@@ -94,6 +99,7 @@ const payload = Object.fromEntries(
             </label>
             <label class="quiz-option">
               <input type="radio" name={`q1-${id}`} value="health" />
+              <span class="quiz-option__letter" aria-hidden="true">II</span>
               <span class="quiz-option__body">
                 <span class="quiz-option__title">Общее самочувствие, энергия и профилактика</span>
                 <span class="quiz-option__hint">
@@ -109,6 +115,7 @@ const payload = Object.fromEntries(
           <div class="quiz-step__options">
             <label class="quiz-option">
               <input type="radio" name={`q2-${id}`} value="care" />
+              <span class="quiz-option__letter" aria-hidden="true">I</span>
               <span class="quiz-option__body">
                 <span class="quiz-option__title">Врачебная беседа, осмотр и бережный уход</span>
                 <span class="quiz-option__hint">
@@ -118,6 +125,7 @@ const payload = Object.fromEntries(
             </label>
             <label class="quiz-option">
               <input type="radio" name={`q2-${id}`} value="tech" />
+              <span class="quiz-option__letter" aria-hidden="true">II</span>
               <span class="quiz-option__body">
                 <span class="quiz-option__title">
                   Структурированная программа или аппаратный протокол
@@ -135,6 +143,7 @@ const payload = Object.fromEntries(
           <div class="quiz-step__options">
             <label class="quiz-option">
               <input type="radio" name={`q3-${id}`} value="gentle" />
+              <span class="quiz-option__letter" aria-hidden="true">I</span>
               <span class="quiz-option__body">
                 <span class="quiz-option__title">
                   Восстановить комфорт и разобраться в причинах
@@ -146,6 +155,7 @@ const payload = Object.fromEntries(
             </label>
             <label class="quiz-option">
               <input type="radio" name={`q3-${id}`} value="texture" />
+              <span class="quiz-option__letter" aria-hidden="true">II</span>
               <span class="quiz-option__body">
                 <span class="quiz-option__title">
                   Пройти плановое обновление или системный скрининг
@@ -158,11 +168,11 @@ const payload = Object.fromEntries(
           </div>
         </fieldset>
 
-        <p class="field__error" role="alert" data-quiz-error></p>
+        <p class="field__error quiz-error" role="alert" data-quiz-error></p>
 
-        <div class="quiz-card__controls">
+        <div class="quiz-panel__controls">
           <button type="button" class="btn btn--outline btn--sm" data-quiz-back hidden>
-            Назад
+            ← Назад
           </button>
           <button type="button" class="btn btn--primary btn--sm" data-quiz-next>
             Следующий вопрос
@@ -170,8 +180,8 @@ const payload = Object.fromEntries(
         </div>
 
         <div class="quiz-result" data-quiz-result hidden>
-          <p class="eyebrow">Рекомендуемый раздел</p>
-          <h3 class="heading-3 quiz-result__title" tabindex="-1" data-quiz-result-title>
+          <p class="eyebrow">Рекомендуемое отделение</p>
+          <h3 class="heading-2 quiz-result__title" tabindex="-1" data-quiz-result-title>
             Эстетическая дерматология и уход
           </h3>
           <p class="quiz-result__desc" data-quiz-result-desc></p>
@@ -179,11 +189,15 @@ const payload = Object.fromEntries(
           <ul class="quiz-result__list" data-quiz-result-services></ul>
 
           <div class="quiz-result__actions">
-            <a href={categoryUrl('dermatologiya-i-uhod')} class="btn btn--primary btn--sm" data-quiz-result-link>
-              Открыть раздел
+            <a
+              href={categoryUrl('dermatologiya-i-uhod')}
+              class="btn btn--primary btn--sm"
+              data-quiz-result-link
+            >
+              Перейти в раздел
             </a>
             <a href={bookingUrl()} class="btn btn--outline btn--sm" data-quiz-result-book>
-              Записаться на консультацию
+              Записаться на приём
             </a>
             <button type="button" class="quiz-result__reset" data-quiz-reset>
               Пройти заново
@@ -202,36 +216,54 @@ const payload = Object.fromEntries(
 <style>
   .quiz-section__layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-    gap: clamp(2rem, 5vw, 4.5rem);
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.28fr);
+    gap: clamp(2.25rem, 5vw, 4.75rem);
     align-items: start;
   }
 
+  .quiz-section__heading {
+    max-width: 18ch;
+  }
+
   .quiz-section__lead {
-    margin-top: 1.1rem;
+    margin-top: 1.15rem;
   }
 
   .quiz-section__note {
-    margin-top: 1.5rem;
+    margin-top: 1.6rem;
+    padding-top: 1.15rem;
+    border-top: 1px solid var(--hairline);
   }
 
-  .quiz-card {
-    background-color: var(--bg-surface);
+  .quiz-panel {
+    background-color: var(--bg-paper);
     border: 1px solid var(--hairline-strong);
-    border-radius: var(--radius-frame);
-    padding: clamp(1.35rem, 3vw, 2.35rem);
+    padding: clamp(1.5rem, 3.2vw, 2.6rem);
   }
 
-  .quiz-card__meta {
-    margin-bottom: 1rem;
+  .quiz-panel__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.9rem;
+    margin-bottom: 1.35rem;
+    border-bottom: 1px solid var(--hairline);
   }
 
-  .quiz-card__step {
-    font-size: 0.78rem;
+  .quiz-panel__step {
+    font-size: 0.72rem;
     font-weight: 500;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--teal);
+    color: var(--olive);
+  }
+
+  .quiz-panel__folio {
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-subtle);
   }
 
   .quiz-step {
@@ -244,52 +276,68 @@ const payload = Object.fromEntries(
   .quiz-interactive[hidden],
   .quiz-nojs[hidden],
   .quiz-result[hidden],
-  .quiz-card__controls button[hidden] {
+  .quiz-panel__controls button[hidden] {
     display: none;
   }
 
   .quiz-step__legend {
     font-family: var(--font-display);
-    font-size: clamp(1.5rem, 2.2vw, 1.95rem);
-    line-height: 1.15;
+    font-size: clamp(1.6rem, 2.3vw, 2.1rem);
+    line-height: 1.12;
+    font-weight: 400;
     color: var(--ink);
-    margin-bottom: 1.2rem;
+    margin-bottom: 1.35rem;
     padding: 0;
   }
 
   .quiz-step__options {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    border-top: 1px solid var(--hairline);
   }
 
   .quiz-option {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.85rem;
-    padding: 1rem 1.15rem;
-    border-radius: 18px;
-    border: 1px solid var(--hairline-strong);
-    background-color: var(--bg-canvas);
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 0.9rem;
+    padding: 1.15rem 1rem;
+    border-bottom: 1px solid var(--hairline);
     cursor: pointer;
-    transition:
-      border-color var(--dur-fast) var(--ease-out),
-      background-color var(--dur-fast) var(--ease-out);
+    position: relative;
+    transition: background-color var(--dur-fast) var(--ease-out);
   }
 
   .quiz-option:hover {
-    border-color: var(--teal);
+    background-color: rgba(234, 227, 213, 0.45);
   }
 
   .quiz-option:has(input:checked) {
-    border-color: var(--teal);
-    background-color: var(--bg-sage-soft);
+    background-color: var(--olive-tint);
   }
 
   .quiz-option input {
-    margin-top: 0.28rem;
-    accent-color: var(--teal);
-    flex-shrink: 0;
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+
+  .quiz-option:has(input:focus-visible) {
+    outline: 1.5px solid var(--focus-ring);
+    outline-offset: -1.5px;
+  }
+
+  .quiz-option__letter {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.3rem;
+    line-height: 1.2;
+    color: var(--bronze);
+  }
+
+  .quiz-option:has(input:checked) .quiz-option__letter {
+    color: var(--olive);
+    font-weight: 500;
   }
 
   .quiz-option__body {
@@ -307,11 +355,15 @@ const payload = Object.fromEntries(
   .quiz-option__hint {
     font-size: 0.85rem;
     color: var(--ink-muted);
-    line-height: 1.45;
+    line-height: 1.5;
   }
 
-  .quiz-card__controls {
-    margin-top: 1.35rem;
+  .quiz-error {
+    margin-top: 0.85rem;
+  }
+
+  .quiz-panel__controls {
+    margin-top: 1.5rem;
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
@@ -319,22 +371,22 @@ const payload = Object.fromEntries(
   }
 
   .quiz-result__title {
-    margin-bottom: 0.65rem;
+    margin-bottom: 0.7rem;
     outline: none;
   }
 
   .quiz-result__desc {
-    margin: 0 0 1.25rem;
+    margin: 0 0 1.4rem;
     font-size: 0.96rem;
     color: var(--ink-secondary);
-    line-height: 1.58;
+    line-height: 1.62;
   }
 
   .quiz-result__list {
     list-style: none;
-    margin: 0 0 1.5rem;
+    margin: 0 0 1.65rem;
     padding: 0;
-    border-top: 1px solid var(--hairline);
+    border-top: 1px solid var(--hairline-strong);
   }
 
   .quiz-result :global(.quiz-result__srv) {
@@ -347,14 +399,14 @@ const payload = Object.fromEntries(
     align-items: baseline;
     justify-content: space-between;
     gap: 0.5rem 1rem;
-    padding-block: 0.78rem;
+    padding-block: 0.85rem;
     text-decoration: none;
-    font-size: 0.93rem;
+    font-size: 0.94rem;
   }
 
   .quiz-result :global(.quiz-result__srv-meta) {
-    font-size: 0.84rem;
-    color: var(--teal);
+    font-size: 0.82rem;
+    color: var(--olive);
     font-weight: 500;
   }
 
@@ -362,14 +414,16 @@ const payload = Object.fromEntries(
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.65rem;
+    gap: 0.75rem;
   }
 
   .quiz-result__reset {
     background: none;
     border: 0;
-    padding: 0.45rem 0.65rem;
-    font-size: 0.85rem;
+    padding: 0.45rem 0.5rem;
+    font-size: 0.76rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
     color: var(--ink-muted);
     text-decoration: underline;
     cursor: pointer;
@@ -385,20 +439,26 @@ const payload = Object.fromEntries(
     list-style: none;
     margin: 0;
     padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.7rem;
+    border-top: 1px solid var(--hairline);
   }
 
   .quiz-nojs__link {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    padding: 0.9rem 1.05rem;
-    border-radius: 16px;
-    border: 1px solid var(--hairline);
-    background-color: var(--bg-canvas);
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 0.75rem;
+    padding-block: 0.95rem;
+    border-bottom: 1px solid var(--hairline);
     text-decoration: none;
+  }
+
+  .quiz-nojs__idx {
+    font-size: 0.78rem;
+    color: var(--ink-subtle);
+  }
+
+  .quiz-nojs__link strong {
+    display: block;
+    margin-bottom: 0.2rem;
   }
 
   .quiz-nojs__link span {

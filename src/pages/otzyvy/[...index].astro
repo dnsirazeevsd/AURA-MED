@@ -5,74 +5,91 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getSiteData } from '../../utils/data';
 import { formatDateRu, typograf } from '../../utils/format';
 
+/**
+ * Conditional route:
+ * When src/content/reviews/items.json is empty, getStaticPaths() returns [],
+ * so /otzyvy/ is NOT generated and zero fake reviews exist on the live site.
+ * Once verified real reviews are added to items.json, /otzyvy/ builds automatically.
+ */
 export async function getStaticPaths() {
   const { reviews } = await getSiteData();
   if (reviews.length === 0) {
     return [];
   }
-  return [{ params: { index: undefined } }];
+  return [{ params: { index: undefined }, props: { reviews } }];
 }
 
-const { reviews, directions } = await getSiteData();
+const { reviews } = Astro.props;
+const { doctors } = await getSiteData();
+const doctorMap = new Map(doctors.map((d) => [d.id, d.data]));
 ---
 
 <BaseLayout
   title="Отзывы пациентов"
-  description="Впечатления пациентов о приёмах и уходе в клинике AURA MED."
+  description="Подтверждённые отзывы пациентов клиники эстетики и терапии AURA MED."
 >
-  <section class="section" data-reviews-filter-root aria-labelledby="reviews-page-heading">
+  <section class="section reviews-page" data-reviews-filter-root aria-labelledby="reviews-heading">
     <div class="container">
-      <Breadcrumbs items={[{ label: 'Отзывы' }]} />
+      <Breadcrumbs items={[{ label: 'Отзывы пациентов' }]} />
 
-      <div class="rev-page__head">
+      <div class="reviews-head">
         <div>
-          <p class="eyebrow">Обратная связь</p>
-          <h1 id="reviews-page-heading" class="heading-1">
-            Отзывы <em>пациентов</em>
+          <p class="eyebrow">Обратная связь · Подтверждённые визиты</p>
+          <h1 id="reviews-heading" class="heading-1">
+            Впечатления пациентов о приёме
           </h1>
         </div>
-        <div class="rev-pills" role="group" aria-label="Фильтр по направлению">
+
+        <div class="reviews-tabs" role="group" aria-label="Направление">
           <button
             type="button"
-            class="rev-pill is-active"
+            class="reviews-tab is-active"
             aria-pressed="true"
             data-rev-dir="all"
           >
             Все отзывы
           </button>
-          {
-            directions.map((dir) => (
-              <button
-                type="button"
-                class="rev-pill"
-                aria-pressed="false"
-                data-rev-dir={dir.id}
-              >
-                {dir.data.shortTitle}
-              </button>
-            ))
-          }
+          <button
+            type="button"
+            class="reviews-tab"
+            aria-pressed="false"
+            data-rev-dir="kosmetologiya"
+          >
+            Эстетика и кожа
+          </button>
+          <button
+            type="button"
+            class="reviews-tab"
+            aria-pressed="false"
+            data-rev-dir="terapiya"
+          >
+            Терапия
+          </button>
         </div>
       </div>
 
-      <div class="rev-grid">
+      <div class="reviews-grid">
         {
-          reviews.map((rev) => (
-            <article class="rev-card" data-rev-item={rev.data.direction}>
-              <p class="rev-card__text">{typograf(rev.data.text)}</p>
-              <footer class="rev-card__footer">
-                <div>
-                  <strong class="rev-card__author">{rev.data.author}</strong>
+          reviews.map((rev) => {
+            const doc = rev.data.doctorSlug ? doctorMap.get(rev.data.doctorSlug) : undefined;
+            return (
+              <article class="review-card" data-rev-item={rev.data.direction}>
+                <div class="review-card__top">
+                  <span class="review-card__author">{rev.data.author}</span>
+                  <time class="review-card__date tabular" datetime={rev.data.publishedAt}>
+                    {formatDateRu(rev.data.publishedAt)}
+                  </time>
+                </div>
+                <p class="review-card__text">«{typograf(rev.data.text)}»</p>
+                <div class="review-card__foot">
+                  {doc && <span>Врач: {doc.name}</span>}
                   {rev.data.serviceTitle && (
-                    <span class="rev-card__service">{rev.data.serviceTitle}</span>
+                    <span class="review-card__verified">{rev.data.serviceTitle}</span>
                   )}
                 </div>
-                <time class="rev-card__date tabular" datetime={rev.data.publishedAt}>
-                  {formatDateRu(rev.data.publishedAt)}
-                </time>
-              </footer>
-            </article>
-          ))
+              </article>
+            );
+          })
         }
       </div>
     </div>
@@ -84,85 +101,106 @@ const { reviews, directions } = await getSiteData();
 </BaseLayout>
 
 <style>
-  .rev-page__head {
+  .reviews-head {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
     gap: 1.5rem;
+    padding-bottom: 2rem;
     margin-bottom: 2.5rem;
+    border-bottom: 1px solid var(--hairline-strong);
   }
 
-  .rev-pills {
+  .reviews-tabs {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.45rem;
   }
 
-  .rev-pill {
-    padding: 0.55rem 1.05rem;
-    border-radius: var(--radius-pill);
+  .reviews-tab {
+    padding: 0.56rem 1.05rem;
+    border-radius: var(--radius-xs);
     border: 1px solid var(--hairline-strong);
-    background-color: var(--bg-surface);
-    font-size: 0.87rem;
+    background-color: transparent;
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-secondary);
     cursor: pointer;
   }
 
-  .rev-pill.is-active {
-    background-color: var(--teal);
-    border-color: var(--teal);
-    color: var(--bg-surface);
+  .reviews-tab.is-active {
+    background-color: var(--olive);
+    border-color: var(--olive);
+    color: var(--on-dark);
   }
 
-  .rev-grid {
+  .reviews-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.5rem;
+    gap: 1.75rem;
   }
 
-  .rev-card {
-    padding: 1.75rem;
-    border-radius: var(--radius-card);
-    background-color: var(--bg-surface);
-    border: 1px solid var(--hairline);
+  .review-card {
+    padding: 2rem;
+    background-color: var(--bg-paper);
+    border: 1px solid var(--hairline-strong);
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: 1.25rem;
+    gap: 1.1rem;
   }
 
-  .rev-card[hidden] {
+  .review-card[hidden] {
     display: none;
   }
 
-  .rev-card__text {
-    margin: 0;
-    line-height: 1.65;
-    color: var(--ink-secondary);
-  }
-
-  .rev-card__footer {
-    padding-top: 1rem;
-    border-top: 1px solid var(--hairline);
+  .review-card__top {
     display: flex;
     justify-content: space-between;
-    align-items: baseline;
-    gap: 1rem;
+    gap: 0.75rem;
     font-size: 0.85rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--hairline);
   }
 
-  .rev-card__service {
-    display: block;
+  .review-card__author {
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .review-card__date {
     color: var(--ink-muted);
-    font-size: 0.8rem;
   }
 
-  .rev-card__date {
+  .review-card__text {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.38rem;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+
+  .review-card__foot {
+    margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     color: var(--ink-muted);
   }
 
-  @media (max-width: 768px) {
-    .rev-grid {
+  .review-card__verified {
+    color: var(--olive);
+    font-weight: 500;
+  }
+
+  @media (max-width: 780px) {
+    .reviews-grid {
       grid-template-columns: 1fr;
     }
   }

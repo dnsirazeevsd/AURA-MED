@@ -19,36 +19,36 @@ const { directions, services, doctors } = await getSiteData();
 
       <div class="doctors-page__head">
         <div>
-          <p class="eyebrow">Команда AURA MED</p>
+          <p class="eyebrow">Медицинская коллегия · {doctors.length} специалистов</p>
           <h1 id="doctors-title" class="heading-1">
-            Специалисты <em>клиники</em>
+            Врачи клиники AURA MED
           </h1>
         </div>
         <p class="lead doctors-page__lead">
           {
             typograf(
-              'Врачи ведут приём по предварительной записи, уделяя достаточно времени сбору анамнеза, осмотру и спокойному объяснению каждого шага.'
+              'Каждый специалист ведёт приём по предварительной записи, уделяя достаточно времени сбору анамнеза, осмотру и спокойному объяснению клинического маршрута.'
             )
           }
         </p>
       </div>
 
-      <!-- Filter controls -->
-      <section class="doctors-filters" aria-label="Фильтр специалистов">
-        <div class="doctors-filters__pills" role="group" aria-label="Направление">
+      <!-- Architectural Filter Bar -->
+      <section class="doctors-toolbar" aria-label="Фильтр специалистов">
+        <div class="doctors-toolbar__tabs" role="group" aria-label="Направление">
           <button
             type="button"
-            class="filter-pill is-active"
+            class="dir-tab is-active"
             aria-pressed="true"
             data-doc-dir="all"
           >
-            Все направления
+            Все отделения
           </button>
           {
             directions.map((dir) => (
               <button
                 type="button"
-                class="filter-pill"
+                class="dir-tab"
                 aria-pressed="false"
                 data-doc-dir={dir.id}
               >
@@ -58,73 +58,88 @@ const { directions, services, doctors } = await getSiteData();
           }
         </div>
 
-        <div class="doctors-filters__select">
-          <label for="doctor-service-filter" class="doctors-filters__label">Услуга:</label>
+        <div class="doctors-toolbar__select">
+          <label for="doctor-service-filter" class="doctors-toolbar__label">Протокол:</label>
           <select id="doctor-service-filter" class="field__select" data-doc-service>
-            <option value="all">Все услуги клиники</option>
+            <option value="all">Все услуги и консультации</option>
             {services.map((srv) => <option value={srv.id}>{srv.data.title}</option>)}
           </select>
         </div>
       </section>
 
-      <p class="doctors-status" aria-live="polite" data-doc-status>
+      <p class="doctors-status tabular" aria-live="polite" data-doc-status>
         Показано специалистов: {doctors.length} из {doctors.length}
       </p>
 
-      <div class="doctors-catalog">
+      <div class="doctors-ledger">
         {
-          doctors.map((doc) => {
+          doctors.map((doc, idx) => {
             const hasPhoto = Boolean(doc.data.photoKey);
+            const deptLabel =
+              doc.data.direction === 'kosmetologiya' ? 'Дерматология' : 'Терапия';
             return (
               <article
                 class:list={[
-                  'doc-entry',
+                  'physician-row',
                   'interactive-lift',
-                  { 'doc-entry--portrait': hasPhoto },
+                  { 'physician-row--featured': hasPhoto },
                 ]}
                 data-doc-card
                 data-direction={doc.data.direction}
                 data-services={doc.data.serviceSlugs.join(',')}
               >
+                <div class="physician-row__index tabular">0{idx + 1}</div>
+
                 <a
                   href={doctorUrl(doc.id)}
-                  class="doc-entry__media"
+                  class="physician-row__media"
                   aria-label={`Открыть профиль: ${doc.data.name}`}
                 >
                   <AuraVisual
                     photoKey={doc.data.photoKey}
-                    auraPreset={doc.data.auraPreset}
                     monogram={doc.data.initials}
-                    aspect="landscape"
-                    sizes="(max-width: 768px) 92vw, 380px"
+                    codeLabel={deptLabel}
+                    caption={doc.data.shortName}
+                    aspect="portrait"
+                    sizes="(max-width: 768px) 84vw, 240px"
                     transitionName={`doctor-media-${doc.id}`}
                   />
                 </a>
 
-                <div class="doc-entry__body">
-                  <p class="doc-entry__role">{doc.data.role}</p>
-                  <h2 class="heading-3 doc-entry__name">
+                <div class="physician-row__main">
+                  <p class="physician-row__role">{doc.data.role}</p>
+                  <h2 class="heading-2 physician-row__name">
                     <a href={doctorUrl(doc.id)}>{doc.data.name}</a>
                   </h2>
-                  <p class="doc-entry__bio">{typograf(doc.data.bio)}</p>
+                  <p class="physician-row__bio">{typograf(doc.data.bio)}</p>
 
-                  <ul class="doc-entry__tags" aria-label="Специализация">
+                  <blockquote class="physician-row__approach">
+                    «{typograf(doc.data.approach)}»
+                  </blockquote>
+
+                  <ul class="physician-row__specs" aria-label="Области практики">
                     {doc.data.specialties.map((sp) => (
                       <li>{sp}</li>
                     ))}
                   </ul>
+                </div>
 
-                  <p class="doc-entry__schedule">{doc.data.scheduleNote}</p>
+                <div class="physician-row__aside">
+                  <div class="physician-row__schedule">
+                    <span class="physician-row__sched-label">График приёма</span>
+                    <span>{doc.data.scheduleNote}</span>
+                  </div>
 
-                  <div class="doc-entry__actions">
-                    <a href={doctorUrl(doc.id)} class="doc-entry__more">
-                      Подробнее о враче
-                    </a>
+                  <div class="physician-row__actions">
                     <a
                       href={bookingUrl({ direction: doc.data.direction, doctor: doc.id })}
                       class="btn btn--primary btn--sm"
                     >
                       Записаться
+                    </a>
+                    <a href={doctorUrl(doc.id)} class="link-editorial">
+                      <span>Профиль врача</span>
+                      <span aria-hidden="true">→</span>
                     </a>
                   </div>
                 </div>
@@ -135,7 +150,7 @@ const { directions, services, doctors } = await getSiteData();
       </div>
 
       <div class="doctors-empty" data-doc-empty hidden>
-        <p>По выбранному сочетанию направления и услуги специалистов не найдено.</p>
+        <p>По выбранному сочетанию отделения и услуги специалистов не найдено.</p>
         <button type="button" class="btn btn--outline btn--sm" data-doc-reset>
           Сбросить фильтр
         </button>
@@ -151,38 +166,43 @@ const { directions, services, doctors } = await getSiteData();
 <style>
   .doctors-page__head {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
     gap: 2rem;
     align-items: end;
-    margin-bottom: 2.5rem;
+    padding-bottom: 2.25rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--hairline-strong);
   }
 
-  .doctors-filters {
+  /* Toolbar */
+  .doctors-toolbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 1.25rem;
-    padding: 1.1rem 1.25rem;
-    border-radius: var(--radius-card);
-    background-color: var(--bg-surface);
+    padding: 1.15rem 1.35rem;
+    background-color: var(--bg-paper);
     border: 1px solid var(--hairline-strong);
     margin-bottom: 1rem;
   }
 
-  .doctors-filters__pills {
+  .doctors-toolbar__tabs {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.45rem;
   }
 
-  .filter-pill {
-    padding: 0.56rem 1.1rem;
-    border-radius: var(--radius-pill);
+  .dir-tab {
+    padding: 0.58rem 1.05rem;
+    border-radius: var(--radius-xs);
     border: 1px solid var(--hairline-strong);
-    background-color: var(--bg-canvas);
-    font-size: 0.88rem;
+    background-color: transparent;
+    font-size: 0.74rem;
     font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-secondary);
     cursor: pointer;
     transition:
       background-color var(--dur-fast) var(--ease-out),
@@ -190,158 +210,215 @@ const { directions, services, doctors } = await getSiteData();
       border-color var(--dur-fast) var(--ease-out);
   }
 
-  .filter-pill.is-active {
-    background-color: var(--teal);
-    border-color: var(--teal);
-    color: var(--bg-surface);
+  .dir-tab:hover {
+    border-color: var(--ink);
+    color: var(--ink);
   }
 
-  .doctors-filters__select {
+  .dir-tab.is-active {
+    background-color: var(--olive);
+    border-color: var(--olive);
+    color: var(--on-dark);
+  }
+
+  .doctors-toolbar__select {
     display: flex;
     align-items: center;
-    gap: 0.65rem;
-    min-width: min(340px, 100%);
+    gap: 0.75rem;
+    min-width: min(360px, 100%);
   }
 
-  .doctors-filters__label {
-    font-size: 0.86rem;
+  .doctors-toolbar__label {
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
     color: var(--ink-muted);
     white-space: nowrap;
   }
 
   .doctors-status {
-    margin: 0 0 2rem;
-    font-size: 0.85rem;
+    margin: 0 0 1.5rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--ink-muted);
   }
 
-  .doctors-catalog {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.75rem;
+  /* Ledger rows */
+  .doctors-ledger {
+    border-top: 1px solid var(--hairline-strong);
   }
 
-  .doc-entry {
+  .physician-row {
     display: grid;
-    grid-template-columns: 180px minmax(0, 1fr);
-    gap: 1.4rem;
-    padding: 1.45rem;
-    border-radius: var(--radius-frame);
-    background-color: var(--bg-surface);
-    border: 1px solid var(--hairline);
+    grid-template-columns: 36px 210px minmax(0, 1.35fr) minmax(210px, 0.75fr);
+    gap: clamp(1.25rem, 2.8vw, 2.4rem);
+    padding-block: clamp(1.85rem, 3.6vw, 2.75rem);
+    border-bottom: 1px solid var(--hairline);
     align-items: start;
   }
 
-  .doc-entry--portrait {
-    grid-template-columns: minmax(200px, 250px) minmax(0, 1fr);
-    background:
-      radial-gradient(circle at 15% 20%, rgba(246, 201, 176, 0.24) 0%, transparent 58%),
-      var(--bg-surface);
-  }
-
-  .doc-entry[hidden],
+  .physician-row[hidden],
   .doctors-empty[hidden] {
     display: none;
   }
 
-  .doc-entry__media {
+  .physician-row__index {
+    font-size: 0.76rem;
+    color: var(--ink-subtle);
+    padding-top: 0.25rem;
+  }
+
+  .physician-row__media {
     display: block;
+    width: 100%;
   }
 
-  .doc-entry__body {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-  }
-
-  .doc-entry__role {
-    margin: 0 0 0.28rem;
-    font-size: 0.8rem;
+  .physician-row__role {
+    margin: 0 0 0.35rem;
+    font-size: 0.72rem;
     font-weight: 500;
-    color: var(--teal);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--olive);
   }
 
-  .doc-entry__name {
-    margin-bottom: 0.55rem;
+  .physician-row__name {
+    font-size: clamp(1.65rem, 2.3vw, 2.15rem);
+    margin-bottom: 0.7rem;
   }
 
-  .doc-entry__name a {
+  .physician-row__name a {
     text-decoration: none;
   }
 
-  .doc-entry__bio {
+  .physician-row__bio {
     margin: 0 0 1rem;
-    font-size: 0.9rem;
+    font-size: 0.92rem;
     color: var(--ink-secondary);
-    line-height: 1.56;
+    line-height: 1.6;
+    max-width: 58ch;
   }
 
-  .doc-entry__tags {
+  .physician-row__approach {
+    margin: 0 0 1.1rem;
+    padding-left: 0.95rem;
+    border-left: 1px solid var(--bronze);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.12rem;
+    line-height: 1.4;
+    color: var(--ink);
+    max-width: 54ch;
+  }
+
+  .physician-row__specs {
     list-style: none;
-    margin: 0 0 0.9rem;
+    margin: 0;
     padding: 0;
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
   }
 
-  .doc-entry__tags li {
+  .physician-row__specs li {
     padding: 0.28rem 0.65rem;
-    border-radius: var(--radius-pill);
-    background-color: var(--bg-canvas);
     border: 1px solid var(--hairline);
-    font-size: 0.77rem;
+    background-color: var(--bg-paper);
+    font-size: 0.76rem;
     color: var(--ink-secondary);
   }
 
-  .doc-entry__schedule {
-    margin: 0 0 1rem;
-    font-size: 0.82rem;
-    color: var(--ink-muted);
-  }
-
-  .doc-entry__actions {
-    margin-top: auto;
-    padding-top: 0.9rem;
-    border-top: 1px solid var(--hairline);
+  .physician-row__aside {
+    padding-left: 1.5rem;
+    border-left: 1px solid var(--hairline);
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    flex-direction: column;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: 1.5rem;
+    height: 100%;
   }
 
-  .doc-entry__more {
+  .physician-row__schedule {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
     font-size: 0.86rem;
-    font-weight: 500;
+    color: var(--ink-secondary);
+    line-height: 1.48;
+  }
+
+  .physician-row__sched-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-subtle);
+  }
+
+  .physician-row__actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.85rem;
   }
 
   .doctors-empty {
-    padding: 2.5rem;
+    padding: 3rem 1.5rem;
     text-align: center;
-    border-radius: var(--radius-card);
-    background-color: var(--bg-surface);
-    border: 1px solid var(--hairline);
+    background-color: var(--bg-paper);
+    border: 1px solid var(--hairline-strong);
   }
 
-  @media (max-width: 1080px) {
-    .doctors-catalog,
+  @media (max-width: 1120px) {
+    .physician-row {
+      grid-template-columns: 200px minmax(0, 1fr);
+    }
+
+    .physician-row__index {
+      display: none;
+    }
+
+    .physician-row__aside {
+      grid-column: 2 / -1;
+      padding-left: 0;
+      border-left: 0;
+      padding-top: 1rem;
+      border-top: 1px solid var(--hairline);
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .physician-row__actions {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+
+  @media (max-width: 900px) {
     .doctors-page__head {
       grid-template-columns: 1fr;
     }
   }
 
-  @media (max-width: 620px) {
-    .doc-entry,
-    .doc-entry--portrait {
+  @media (max-width: 680px) {
+    .physician-row {
       grid-template-columns: 1fr;
+      gap: 1.15rem;
     }
 
-    .doc-entry__media {
-      max-width: 280px;
+    .physician-row__media {
+      max-width: 240px;
     }
 
-    .doctors-filters__select {
+    .physician-row__aside {
+      grid-column: 1 / -1;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .doctors-toolbar__select {
       flex-direction: column;
       align-items: stretch;
       width: 100%;

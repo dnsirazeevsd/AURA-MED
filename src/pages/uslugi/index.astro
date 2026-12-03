@@ -1,12 +1,13 @@
 ---
-import AuraVisual from '../../components/AuraVisual.astro';
 import BookingBand from '../../components/BookingBand.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import CategoryQuiz from '../../components/CategoryQuiz.astro';
-import { siteConfig } from '../../config/site';
+import ClinicPhoto from '../../components/ClinicPhoto.astro';
+import { siteConfig, withBase } from '../../config/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { bookingUrl, categoryUrl, getSiteData, serviceUrl } from '../../utils/data';
 import { typograf } from '../../utils/format';
+import { resolveCategoryPhoto } from '../../utils/photos';
 
 const { directions, categories, services, getPrice } = await getSiteData();
 ---
@@ -15,317 +16,485 @@ const { directions, categories, services, getPrice } = await getSiteData();
   title="Услуги клиники"
   description="Каталог услуг клиники AURA MED: аппаратная и световая косметология, дерматология и уход, превентивная терапия и комплексные чекапы."
 >
-  <section class="section catalog-hero" aria-labelledby="catalog-heading">
+  <section class="section catalog-opening" aria-labelledby="catalog-heading">
     <div class="container">
       <Breadcrumbs items={[{ label: 'Услуги' }]} />
 
-      <div class="catalog-hero__grid">
+      <div class="catalog-opening__grid">
         <div>
-          <p class="eyebrow">Два направления · Четыре раздела · 12 протоколов</p>
+          <p class="eyebrow">Два крыла практики · Четыре отделения · 12 протоколов</p>
           <h1 id="catalog-heading" class="heading-1">
-            Каталог <em>медицинских услуг</em> и консультаций
+            Каталог медицинских услуг и консультаций
           </h1>
         </div>
-        <div class="catalog-hero__intro">
+        <div class="catalog-opening__intro">
           <p class="lead">
             {
               typograf(
-                'Все процедуры и врачебные приёмы проводятся по предварительной записи после очной оценки показаний. Начните с выбора раздела или короткого ориентирующего подбора.'
+                'Все процедуры и врачебные приёмы проводятся по предварительной записи после очной оценки показаний. Каждый протокол построен вокруг безопасности и предсказуемого восстановления.'
               )
             }
           </p>
-          <nav class="catalog-jumps" aria-label="Быстрый переход к направлениям">
-            {
-              directions.map((dir) => (
-                <a href={`#dir-${dir.id}`} class="btn btn--outline btn--sm">
-                  {dir.data.shortTitle}
-                </a>
-              ))
-            }
-            <a href="#catalog-quiz" class="btn btn--primary btn--sm">Подобрать раздел</a>
-          </nav>
         </div>
       </div>
     </div>
   </section>
 
-  {
-    directions.map((dir, dirIndex) => {
-      const dirCats = categories.filter((c) => c.data.direction === dir.id);
-      return (
-        <section
-          id={`dir-${dir.id}`}
-          class:list={['section', { 'section--surface': dirIndex % 2 === 0 }]}
-          aria-labelledby={`heading-${dir.id}`}
-        >
-          <div class="container">
-            <div class="dir-block__head" data-reveal>
-              <div>
-                <p class="eyebrow">Направление 0{dirIndex + 1}</p>
-                <h2 id={`heading-${dir.id}`} class="heading-2">
-                  {typograf(dir.data.title)}
-                </h2>
+  <!-- ARCHITECTURAL INDEX + CHAPTER LEDGERS -->
+  <section class="section section--tight catalog-body" aria-label="Разделы и протоколы">
+    <div class="container catalog-body__layout">
+      <!-- Sticky Left Table of Contents -->
+      <aside class="catalog-toc" aria-label="Оглавление каталога">
+        <p class="catalog-toc__heading">Оглавление каталога</p>
+        {
+          directions.map((dir, dIdx) => {
+            const dirCats = categories.filter((c) => c.data.direction === dir.id);
+            return (
+              <div class="catalog-toc__group">
+                <a href={`#dir-${dir.id}`} class="catalog-toc__dir">
+                  <span class="folio-num">{dIdx === 0 ? 'I.' : 'II.'}</span>
+                  <span>{dir.data.shortTitle}</span>
+                </a>
+                <ul>
+                  {dirCats.map((cat) => (
+                    <li>
+                      <a href={`#cat-${cat.id}`}>{cat.data.shortTitle}</a>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <p class="dir-block__desc">{typograf(dir.data.description)}</p>
-            </div>
+            );
+          })
+        }
 
-            <div class="dir-categories">
-              {dirCats.map((cat) => {
-                const catServices = services.filter((s) => s.data.category === cat.id);
-                return (
-                  <div class="cat-group" data-reveal>
-                    <div class="cat-group__header">
-                      <div>
-                        <h3 class="heading-3">
-                          <a href={categoryUrl(cat.id)} class="cat-group__title-link">
-                            {typograf(cat.data.title)}
-                          </a>
-                        </h3>
-                        <p class="cat-group__summary">{typograf(cat.data.summary)}</p>
-                      </div>
-                      <a href={categoryUrl(cat.id)} class="cat-group__open">
-                        Страница раздела →
-                      </a>
-                    </div>
+        <div class="catalog-toc__links">
+          <a href="#catalog-quiz" class="link-editorial">
+            <span>Подбор отделения</span>
+            <span aria-hidden="true">↓</span>
+          </a>
+          <a href={withBase('/ceny/')} class="link-editorial">
+            <span>Полный прейскурант</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </aside>
 
-                    <div class="cat-services-grid">
-                      {catServices.map((srv) => {
-                        const price = getPrice(srv.data.priceId);
-                        const href = serviceUrl(srv.data.category, srv.id);
-                        return (
-                          <article class="srv-card interactive-lift">
-                            <a href={href} class="srv-card__media" tabindex="-1" aria-hidden="true">
-                              <AuraVisual
-                                photoKey={srv.data.photoKey}
-                                auraPreset={srv.data.auraPreset}
-                                codeLabel={srv.data.codeLabel}
-                                aspect="landscape"
-                                sizes="(max-width: 768px) 90vw, 360px"
-                                transitionName={`service-media-${srv.id}`}
-                              />
-                            </a>
-                            <div class="srv-card__body">
-                              <div class="srv-card__meta tabular">
-                                <span>{srv.data.codeLabel}</span>
-                                <span>{srv.data.duration}</span>
-                              </div>
-                              <h4 class="srv-card__title">
-                                <a href={href}>{typograf(srv.data.title)}</a>
-                              </h4>
-                              <p class="srv-card__text">{typograf(srv.data.summary)}</p>
-                              <div class="srv-card__footer">
-                                <span class="srv-card__price tabular">{price.formatted}</span>
-                                <div class="srv-card__actions">
-                                  <a href={href} class="srv-card__detail">
-                                    Описание
-                                  </a>
-                                  <a
-                                    href={bookingUrl({
-                                      direction: srv.data.direction,
-                                      service: srv.id,
-                                    })}
-                                    class="srv-card__book"
-                                  >
-                                    Записаться
-                                  </a>
-                                </div>
-                              </div>
-                            </div>
-                          </article>
-                        );
-                      })}
-                    </div>
+      <!-- Main Chapters -->
+      <div class="catalog-chapters">
+        {
+          directions.map((dir, dirIndex) => {
+            const dirCats = categories.filter((c) => c.data.direction === dir.id);
+            return (
+              <section
+                id={`dir-${dir.id}`}
+                class="catalog-wing"
+                aria-labelledby={`heading-${dir.id}`}
+              >
+                <div class="catalog-wing__head" data-reveal>
+                  <div class="catalog-wing__kicker">
+                    <span class="folio-num">{dirIndex === 0 ? 'I.' : 'II.'}</span>
+                    <span>Направление 0{dirIndex + 1}</span>
                   </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-      );
-    })
-  }
+                  <h2 id={`heading-${dir.id}`} class="heading-2 catalog-wing__title">
+                    {typograf(dir.data.title)}
+                  </h2>
+                  <p class="catalog-wing__desc">{typograf(dir.data.description)}</p>
+                </div>
+
+                <div class="catalog-wing__cats">
+                  {dirCats.map((cat) => {
+                    const catServices = services.filter((s) => s.data.category === cat.id);
+                    const catPhoto = resolveCategoryPhoto(cat.id);
+                    return (
+                      <div id={`cat-${cat.id}`} class="cat-chapter" data-reveal>
+                        <div class="cat-chapter__banner">
+                          <div class="media-frame cat-chapter__photo">
+                            <ClinicPhoto
+                              photoKey={catPhoto}
+                              sizes="(max-width: 768px) 92vw, 340px"
+                            />
+                          </div>
+                          <div class="cat-chapter__intro">
+                            <h3 class="heading-3 cat-chapter__title">
+                              <a href={categoryUrl(cat.id)}>{typograf(cat.data.title)}</a>
+                            </h3>
+                            <p class="cat-chapter__summary">{typograf(cat.data.description)}</p>
+                            <a href={categoryUrl(cat.id)} class="link-editorial">
+                              <span>Страница отделения</span>
+                              <span aria-hidden="true">→</span>
+                            </a>
+                          </div>
+                        </div>
+
+                        <div class="cat-chapter__ledger">
+                          {catServices.map((srv, sIdx) => {
+                            const price = getPrice(srv.data.priceId);
+                            const href = serviceUrl(srv.data.category, srv.id);
+                            return (
+                              <article class="cat-ledger-row">
+                                <div class="cat-ledger-row__idx tabular">0{sIdx + 1}</div>
+                                <div class="cat-ledger-row__main">
+                                  <div class="cat-ledger-row__meta tabular">
+                                    <span class="cat-ledger-row__code">{srv.data.codeLabel}</span>
+                                    <span>·</span>
+                                    <span>{srv.data.duration}</span>
+                                  </div>
+                                  <h4 class="cat-ledger-row__title">
+                                    <a href={href}>{typograf(srv.data.title)}</a>
+                                  </h4>
+                                  <p class="cat-ledger-row__text">{typograf(srv.data.summary)}</p>
+                                </div>
+                                <div class="cat-ledger-row__side">
+                                  <span class="cat-ledger-row__price tabular">{price.formatted}</span>
+                                  <div class="cat-ledger-row__links">
+                                    <a href={href} class="cat-ledger-row__detail">
+                                      Протокол
+                                    </a>
+                                    <a
+                                      href={bookingUrl({
+                                        direction: srv.data.direction,
+                                        service: srv.id,
+                                      })}
+                                      class="cat-ledger-row__book"
+                                    >
+                                      Запись →
+                                    </a>
+                                  </div>
+                                </div>
+                              </article>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })
+        }
+
+        <p class="medical-notice catalog-disclaimer">{siteConfig.brand.contraindications}</p>
+      </div>
+    </div>
+  </section>
 
   <CategoryQuiz id="catalog-quiz" />
-
-  <div class="container catalog-disclaimer">
-    <p class="medical-notice">{siteConfig.brand.contraindications}</p>
-  </div>
 
   <BookingBand />
 </BaseLayout>
 
 <style>
-  .catalog-hero {
-    padding-bottom: clamp(2.5rem, 5vw, 4rem);
+  .catalog-opening {
+    padding-bottom: clamp(2rem, 4vw, 3rem);
+    border-bottom: 1px solid var(--hairline);
   }
 
-  .catalog-hero__grid {
+  .catalog-opening__grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    gap: clamp(1.75rem, 4vw, 3.5rem);
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.95fr);
+    gap: clamp(1.75rem, 4vw, 3.75rem);
     align-items: end;
   }
 
-  .catalog-jumps {
-    margin-top: 1.5rem;
+  .catalog-body__layout {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: clamp(2.5rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+
+  /* Sticky TOC */
+  .catalog-toc {
+    position: sticky;
+    top: calc(var(--header-height) + 24px);
+    padding-right: 1.5rem;
+    border-right: 1px solid var(--hairline);
+  }
+
+  .catalog-toc__heading {
+    margin: 0 0 1.25rem;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-subtle);
+  }
+
+  .catalog-toc__group {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .catalog-toc__dir {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.65rem;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    color: var(--ink);
+    text-decoration: none;
+    margin-bottom: 0.6rem;
   }
 
-  .dir-block__head {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 2rem;
-    align-items: end;
-    padding-bottom: 2rem;
-    border-bottom: 1px solid var(--hairline-strong);
+  .catalog-toc__group ul {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .catalog-toc__group li a {
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+    text-decoration: none;
+  }
+
+  .catalog-toc__group li a:hover {
+    color: var(--olive);
+  }
+
+  .catalog-toc__links {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.85rem;
+  }
+
+  /* Chapters */
+  .catalog-chapters {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(3.5rem, 7vw, 5.5rem);
+  }
+
+  .catalog-wing__head {
+    padding-bottom: 1.75rem;
     margin-bottom: 2.5rem;
+    border-bottom: 1px solid var(--hairline-strong);
   }
 
-  .dir-block__desc {
+  .catalog-wing__kicker {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 0.65rem;
+  }
+
+  .catalog-wing__title {
+    margin-bottom: 0.8rem;
+  }
+
+  .catalog-wing__desc {
     margin: 0;
     color: var(--ink-secondary);
+    max-width: 62ch;
   }
 
-  .dir-categories {
+  .catalog-wing__cats {
     display: flex;
     flex-direction: column;
     gap: 3.5rem;
   }
 
-  .cat-group__header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 1.5rem;
+  .cat-chapter {
+    scroll-margin-top: calc(var(--header-height) + 28px);
   }
 
-  .cat-group__title-link {
-    text-decoration: none;
-  }
-
-  .cat-group__summary {
-    margin: 0.4rem 0 0;
-    color: var(--ink-muted);
-    max-width: 58ch;
-    font-size: 0.94rem;
-  }
-
-  .cat-group__open {
-    font-size: 0.88rem;
-    font-weight: 500;
-    color: var(--teal);
-    text-decoration: none;
-  }
-
-  /* Asymmetric 1.25fr + 1fr + 1fr staggered feel instead of generic identical boxes */
-  .cat-services-grid {
+  .cat-chapter__banner {
     display: grid;
-    grid-template-columns: 1.22fr 1fr 1fr;
-    gap: 1.35rem;
-    align-items: stretch;
-  }
-
-  .srv-card {
-    display: flex;
-    flex-direction: column;
-    border-radius: var(--radius-card);
-    background-color: var(--bg-canvas);
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 1.85rem;
+    align-items: center;
+    padding: 1.4rem;
+    background-color: var(--bg-paper);
     border: 1px solid var(--hairline);
-    padding: 1.1rem;
+    margin-bottom: 0.5rem;
   }
 
-  .section:not(.section--surface) .srv-card {
-    background-color: var(--bg-surface);
+  .cat-chapter__photo {
+    aspect-ratio: 16 / 10;
   }
 
-  .srv-card__media {
-    display: block;
-    margin-bottom: 1.1rem;
+  .cat-chapter__title {
+    margin-bottom: 0.5rem;
   }
 
-  .srv-card__body {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-  }
-
-  .srv-card__meta {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.76rem;
-    color: var(--ink-muted);
-    margin-bottom: 0.45rem;
-  }
-
-  .srv-card__title {
-    font-family: var(--font-display);
-    font-size: 1.48rem;
-    line-height: 1.15;
-    margin: 0 0 0.55rem;
-  }
-
-  .srv-card__title a {
+  .cat-chapter__title a {
     text-decoration: none;
   }
 
-  .srv-card__text {
-    margin: 0 0 1.2rem;
+  .cat-chapter__summary {
+    margin: 0 0 1rem;
+    font-size: 0.91rem;
+    color: var(--ink-secondary);
+    line-height: 1.56;
+  }
+
+  .cat-chapter__ledger {
+    border-top: 1px solid var(--hairline);
+  }
+
+  .cat-ledger-row {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    gap: 1.25rem;
+    padding-block: 1.45rem;
+    border-bottom: 1px solid var(--hairline);
+    align-items: start;
+  }
+
+  .cat-ledger-row__idx {
+    font-size: 0.76rem;
+    color: var(--ink-subtle);
+    padding-top: 0.2rem;
+  }
+
+  .cat-ledger-row__meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 0.35rem;
+  }
+
+  .cat-ledger-row__code {
+    color: var(--olive);
+    font-weight: 500;
+  }
+
+  .cat-ledger-row__title {
+    font-family: var(--font-display);
+    font-size: 1.52rem;
+    line-height: 1.12;
+    margin: 0 0 0.4rem;
+  }
+
+  .cat-ledger-row__title a {
+    text-decoration: none;
+  }
+
+  .cat-ledger-row__text {
+    margin: 0;
     font-size: 0.9rem;
     color: var(--ink-secondary);
-    line-height: 1.54;
+    max-width: 62ch;
   }
 
-  .srv-card__footer {
-    margin-top: auto;
-    padding-top: 0.9rem;
-    border-top: 1px solid var(--hairline);
+  .cat-ledger-row__side {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.55rem;
+    white-space: nowrap;
   }
 
-  .srv-card__price {
+  .cat-ledger-row__price {
     font-family: var(--font-display);
-    font-size: 1.32rem;
-    font-weight: 600;
+    font-size: 1.42rem;
+    font-weight: 500;
+    color: var(--ink);
   }
 
-  .srv-card__actions {
+  .cat-ledger-row__links {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    font-size: 0.84rem;
+    gap: 0.95rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
   }
 
-  .srv-card__book {
-    color: var(--teal);
+  .cat-ledger-row__detail {
+    color: var(--ink-muted);
+    text-decoration: none;
+  }
+
+  .cat-ledger-row__detail:hover {
+    color: var(--ink);
+  }
+
+  .cat-ledger-row__book {
+    color: var(--olive);
     font-weight: 500;
     text-decoration: none;
   }
 
   .catalog-disclaimer {
-    padding-block: 2rem;
+    margin: 0;
+    padding-top: 1rem;
   }
 
   @media (max-width: 1040px) {
-    .catalog-hero__grid,
-    .dir-block__head {
+    .catalog-opening__grid,
+    .catalog-body__layout {
       grid-template-columns: 1fr;
     }
 
-    .cat-services-grid {
+    .catalog-toc {
+      position: static;
+      padding-right: 0;
+      border-right: 0;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--hairline-strong);
+      display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .catalog-toc__heading {
+      grid-column: 1 / -1;
+      margin-bottom: 0;
+    }
+
+    .catalog-toc__group {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .catalog-toc__links {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--hairline);
     }
   }
 
-  @media (max-width: 680px) {
-    .cat-services-grid {
+  @media (max-width: 720px) {
+    .catalog-toc,
+    .cat-chapter__banner {
       grid-template-columns: 1fr;
+    }
+
+    .cat-ledger-row {
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+
+    .cat-ledger-row__idx {
+      display: none;
+    }
+
+    .cat-ledger-row__side {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding-top: 0.65rem;
+      border-top: 1px solid var(--hairline);
     }
   }
 </style>

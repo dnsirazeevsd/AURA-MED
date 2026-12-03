@@ -6,8 +6,10 @@ import { siteConfig } from '../../config/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { bookingUrl, getSiteData } from '../../utils/data';
 import { typograf } from '../../utils/format';
+import { resolvePromoPhoto } from '../../utils/photos';
 
 const { promos, getPrice } = await getSiteData();
+const roman = ['I', 'II', 'III', 'IV'];
 ---
 
 <BaseLayout
@@ -20,56 +22,70 @@ const { promos, getPrice } = await getSiteData();
 
       <div class="promos-page__head">
         <div>
-          <p class="eyebrow">Комплексные форматы · Сертификаты</p>
+          <p class="eyebrow">Комплексные визиты · Именные сертификаты</p>
           <h1 id="promos-heading" class="heading-1">
-            Специальные <em>программы клиники</em>
+            Специальные программы клиники
           </h1>
         </div>
         <p class="lead">
           {
             typograf(
-              'Продуманные сценарии для первого знакомства с врачами, мягкого сезонного ухода и деликатного подарка близким.'
+              'Собранные врачами маршруты для спокойного первого знакомства с практикой, сезонного восстановления кожи и тактильного подарка близким.'
             )
           }
         </p>
       </div>
 
-      <div class="promos-list">
+      <div class="editions-spreads">
         {
           promos.map((pr, index) => {
             const price = getPrice(pr.data.priceId);
+            const photoKey = resolvePromoPhoto(pr.id, pr.data.photoKey);
+            const isReversed = index % 2 === 1;
             return (
-              <article class="promo-card" data-reveal>
-                <div class="promo-card__media">
+              <article
+                class:list={['edition-spread', { 'edition-spread--reverse': isReversed }]}
+                data-reveal
+              >
+                <div class="edition-spread__media">
                   <AuraVisual
-                    photoKey={pr.data.photoKey}
-                    auraPreset={pr.data.auraPreset}
+                    photoKey={photoKey}
                     codeLabel={`0${index + 1}`}
                     caption={pr.data.periodLabel}
                     aspect="landscape"
-                    sizes="(max-width: 768px) 92vw, 440px"
+                    sizes="(max-width: 860px) 92vw, 480px"
                   />
                 </div>
 
-                <div class="promo-card__content">
-                  <span class="promo-card__period">{pr.data.periodLabel}</span>
-                  <h2 class="heading-2 promo-card__title">{typograf(pr.data.title)}</h2>
-                  <p class="promo-card__subtitle">{typograf(pr.data.subtitle)}</p>
-                  <p class="promo-card__summary">{typograf(pr.data.summary)}</p>
+                <div class="edition-spread__content">
+                  <div class="edition-spread__folio">
+                    <span class="folio-num">{roman[index] ?? `0${index + 1}`}.</span>
+                    <span class="edition-spread__period">{pr.data.periodLabel}</span>
+                  </div>
 
-                  <div class="promo-card__includes">
-                    <h3 class="promo-card__inc-title">Что входит в программу:</h3>
+                  <h2 class="heading-2 edition-spread__title">{typograf(pr.data.title)}</h2>
+                  <p class="edition-spread__subtitle">{typograf(pr.data.subtitle)}</p>
+                  <p class="edition-spread__summary">{typograf(pr.data.summary)}</p>
+
+                  <div class="edition-spread__includes">
+                    <h3 class="edition-spread__inc-title">Состав программы</h3>
                     <ul>
-                      {pr.data.includes.map((inc) => (
-                        <li>{typograf(inc)}</li>
+                      {pr.data.includes.map((inc, iIdx) => (
+                        <li>
+                          <span class="tabular">0{iIdx + 1}</span>
+                          <span>{typograf(inc)}</span>
+                        </li>
                       ))}
                     </ul>
                   </div>
 
-                  <p class="promo-card__conditions">{typograf(pr.data.conditions)}</p>
+                  <p class="edition-spread__conditions">{typograf(pr.data.conditions)}</p>
 
-                  <div class="promo-card__footer">
-                    <span class="promo-card__price tabular">{price.formatted}</span>
+                  <div class="edition-spread__footer">
+                    <div class="edition-spread__price-block">
+                      <span class="edition-spread__price-label">Стоимость формата</span>
+                      <span class="edition-spread__price tabular">{price.formatted}</span>
+                    </div>
                     <a
                       href={bookingUrl({
                         direction: pr.data.direction === 'all' ? undefined : pr.data.direction,
@@ -98,102 +114,151 @@ const { promos, getPrice } = await getSiteData();
 <style>
   .promos-page__head {
     display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.95fr);
     gap: 2rem;
     align-items: end;
-    margin-bottom: 3rem;
+    padding-bottom: 2.25rem;
+    margin-bottom: clamp(2.25rem, 4.5vw, 3.5rem);
+    border-bottom: 1px solid var(--hairline-strong);
   }
 
-  .promos-list {
+  .editions-spreads {
     display: flex;
     flex-direction: column;
-    gap: 2.5rem;
   }
 
-  .promo-card {
+  .edition-spread {
     display: grid;
-    grid-template-columns: minmax(260px, 440px) minmax(0, 1fr);
-    gap: clamp(1.75rem, 4.5vw, 3.75rem);
-    padding: clamp(1.5rem, 3vw, 2.5rem);
-    border-radius: var(--radius-frame);
-    background-color: var(--bg-surface);
-    border: 1px solid var(--hairline);
+    grid-template-columns: minmax(280px, 470px) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    padding-block: clamp(2.5rem, 5vw, 3.75rem);
+    border-bottom: 1px solid var(--hairline-strong);
     align-items: center;
   }
 
-  .promo-card__media {
-    max-width: 440px;
+  .edition-spread:first-child {
+    padding-top: 0;
   }
 
-  .promo-card__period {
-    display: inline-block;
-    font-size: 0.78rem;
-    letter-spacing: 0.08em;
+  .edition-spread--reverse {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 470px);
+  }
+
+  .edition-spread--reverse .edition-spread__media {
+    order: 2;
+    justify-self: end;
+  }
+
+  .edition-spread__media {
+    width: 100%;
+    max-width: 470px;
+  }
+
+  .edition-spread__folio {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .edition-spread__period {
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--teal);
+    color: var(--olive);
+    font-weight: 500;
+  }
+
+  .edition-spread__title {
     margin-bottom: 0.5rem;
   }
 
-  .promo-card__title {
-    margin-bottom: 0.45rem;
-  }
-
-  .promo-card__subtitle {
-    margin: 0 0 0.85rem;
-    font-weight: 500;
+  .edition-spread__subtitle {
+    margin: 0 0 0.9rem;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.32rem;
     color: var(--ink);
   }
 
-  .promo-card__summary {
-    margin: 0 0 1.25rem;
+  .edition-spread__summary {
+    margin: 0 0 1.5rem;
     color: var(--ink-secondary);
+    max-width: 58ch;
   }
 
-  .promo-card__includes {
-    padding: 1.1rem 1.25rem;
-    border-radius: 18px;
-    background-color: var(--bg-canvas);
-    border: 1px solid var(--hairline);
-    margin-bottom: 1rem;
+  .edition-spread__includes {
+    margin-bottom: 1.25rem;
+    border-top: 1px solid var(--hairline);
   }
 
-  .promo-card__inc-title {
+  .edition-spread__inc-title {
     font-family: var(--font-sans);
-    font-size: 0.84rem;
-    font-weight: 600;
-    margin: 0 0 0.55rem;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-subtle);
+    margin: 0.9rem 0 0.65rem;
   }
 
-  .promo-card__includes ul {
+  .edition-spread__includes ul {
+    list-style: none;
     margin: 0;
-    padding-left: 1.15rem;
+    padding: 0;
+  }
+
+  .edition-spread__includes li {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
+    gap: 0.65rem;
+    padding-block: 0.6rem;
+    border-bottom: 1px solid var(--hairline);
     font-size: 0.9rem;
     color: var(--ink-secondary);
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
+    align-items: baseline;
   }
 
-  .promo-card__conditions {
-    margin: 0 0 1.4rem;
-    font-size: 0.83rem;
+  .edition-spread__includes li span:first-child {
+    font-size: 0.74rem;
+    color: var(--olive);
+  }
+
+  .edition-spread__conditions {
+    margin: 0 0 1.5rem;
+    font-size: 0.82rem;
     color: var(--ink-muted);
+    line-height: 1.55;
   }
 
-  .promo-card__footer {
+  .edition-spread__footer {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    padding-top: 1.1rem;
+    gap: 1.25rem;
+    padding-top: 1.15rem;
     border-top: 1px solid var(--hairline);
   }
 
-  .promo-card__price {
+  .edition-spread__price-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .edition-spread__price-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-subtle);
+  }
+
+  .edition-spread__price {
     font-family: var(--font-display);
-    font-size: 1.85rem;
-    font-weight: 600;
+    font-size: 1.9rem;
+    line-height: 1.05;
+    font-weight: 500;
   }
 
   .promos-disclaimer {
@@ -202,8 +267,14 @@ const { promos, getPrice } = await getSiteData();
 
   @media (max-width: 920px) {
     .promos-page__head,
-    .promo-card {
+    .edition-spread,
+    .edition-spread--reverse {
       grid-template-columns: 1fr;
+    }
+
+    .edition-spread--reverse .edition-spread__media {
+      order: 0;
+      justify-self: start;
     }
   }
 </style>

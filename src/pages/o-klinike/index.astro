@@ -1,10 +1,9 @@
 ---
-import AuraVisual from '../../components/AuraVisual.astro';
 import BookingBand from '../../components/BookingBand.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import ClinicPhoto from '../../components/ClinicPhoto.astro';
 import LicensesBlock from '../../components/LicensesBlock.astro';
-import { withBase } from '../../config/site';
+import { siteConfig, withBase } from '../../config/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getSiteData } from '../../utils/data';
 import { typograf } from '../../utils/format';
@@ -14,132 +13,213 @@ const { licenses } = await getSiteData();
 
 <BaseLayout
   title="О клинике и подходе"
-  description="История замысла AURA MED, принципы врачебного диалога, оснащение кабинетов и культура спокойного приёма."
+  description="История замысла AURA MED, принципы врачебного диалога, архитектура кабинетов и культура спокойного приёма."
 >
-  <!-- 1. STORY & ARCHITECTURE -->
-  <section class="section about-hero" aria-labelledby="about-heading">
+  <!-- 1. ARCHITECTURAL MONOGRAPH OPENING -->
+  <section class="section about-opening" aria-labelledby="about-heading">
     <div class="container">
       <Breadcrumbs items={[{ label: 'О клинике' }]} />
 
-      <div class="about-hero__top">
-        <p class="eyebrow">Философия AURA MED</p>
-        <h1 id="about-heading" class="heading-1 about-hero__title">
-          Пространство, где медицина <em>не торопит</em> человека
-        </h1>
-        <p class="lead about-hero__lead">
+      <div class="about-opening__head">
+        <div>
+          <p class="eyebrow">О практике AURA MED · {siteConfig.contacts.city}</p>
+          <h1 id="about-heading" class="heading-1 about-opening__title">
+            Пространство, где медицина <em>не торопит</em> человека
+          </h1>
+        </div>
+        <p class="lead about-opening__lead">
           {
             typograf(
-              'Мы задумали AURA MED как альтернативу шумным медицинским центрам с конвейерным расписанием и холодным больничным светом. Здесь терапия и эстетическая дерматология работают в одном спокойном ритме.'
+              'Мы задумали AURA MED как альтернативу шумным медицинским центрам с конвейерным расписанием и холодным больничным светом. Здесь превентивная терапия и эстетическая дерматология работают в одном выверенном ритме.'
             )
           }
         </p>
       </div>
 
-      <div class="media-frame about-hero__panorama" data-reveal>
-        <ClinicPhoto
-          photoKey="clinic-reception"
-          sizes="(max-width: 960px) 94vw, 1300px"
-          priority={true}
-        />
-      </div>
+      <figure class="about-opening__panorama" data-reveal>
+        <div class="media-frame about-opening__frame">
+          <ClinicPhoto
+            photoKey="clinic-reception"
+            sizes="(max-width: 960px) 94vw, 1340px"
+            priority={true}
+          />
+        </div>
+        <figcaption class="about-opening__caption">
+          <span class="folio-num">I.</span>
+          <span>
+            {typograf('Входная группа и зона встречи: тактильная минеральная штукатурка, травертин и мягкий дневной свет из садового двора.')}
+          </span>
+        </figcaption>
+      </figure>
     </div>
   </section>
 
-  <!-- 2. THREE PRINCIPLES (TYPOGRAPHIC ARCHITECTURAL INDEX) -->
-  <section class="section section--surface" aria-labelledby="principles-heading">
-    <div class="container about-principles">
-      <div class="about-principles__intro" data-reveal>
-        <p class="eyebrow">Правила приёма</p>
-        <h2 id="principles-heading" class="heading-2">
-          На чём держится <em>доверие</em>
+  <!-- 2. EDITORIAL ESSAY: HISTORY & IDEA -->
+  <section class="section section--paper about-essay" aria-labelledby="genesis-heading">
+    <div class="container about-essay__grid">
+      <div class="about-essay__aside" data-reveal>
+        <p class="eyebrow">Замысел и среда</p>
+        <h2 id="genesis-heading" class="heading-2">
+          Камерный масштаб вместо потока
         </h2>
       </div>
 
-      <div class="about-principles__list">
-        <article class="principle-item" data-reveal>
-          <span class="principle-item__num tabular">01</span>
-          <div>
-            <h3 class="heading-3">Достаточное время в расписании</h3>
-            <p>
-              {
-                typograf(
-                  'Первичные приёмы планируются с запасом до шестидесяти минут, а между визитами заложены паузы. Вы не пересекаетесь с очередью в коридоре, а врач не смотрит на часы во время разговора.'
-                )
-              }
-            </p>
+      <div class="about-essay__columns" data-reveal>
+        <p>
+          {
+            typograf(
+              'В основе концепции AURA MED лежит наблюдение врачей двух специальностей: большинство хронических жалоб на чувствительность кожи, утомляемость и тревогу вокруг обследований усиливаются из-за дефицита времени на обычном пятнадцатиминутном приёме.'
+            )
+          }
+        </p>
+        <p>
+          {
+            typograf(
+              'Поэтому практика разместилась на первом этаже исторического дома с отдельным входом со стороны тихого внутреннего сада. Акустическая изоляция кабинетов, натуральное дерево, лён и рассеянный естественный свет помогают снизить напряжение ещё до начала разговора со специалистом.'
+            )
+          }
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. ARCHITECTURAL ENVIRONMENT GALLERY -->
+  <section class="section about-gallery" aria-labelledby="spaces-heading">
+    <div class="container">
+      <div class="about-gallery__head" data-reveal>
+        <div>
+          <p class="eyebrow">Архитектура и интерьер</p>
+          <h2 id="spaces-heading" class="heading-2">
+            Среда спокойного приёма
+          </h2>
+        </div>
+        <p class="about-gallery__sub">
+          {typograf('Тёплые природные фактуры, отсутствие визуального шума и приватность на каждом этапе визита.')}
+        </p>
+      </div>
+
+      <div class="about-gallery__triptych">
+        <figure class="gallery-plate gallery-plate--wide" data-reveal>
+          <div class="media-frame gallery-plate__frame">
+            <ClinicPhoto photoKey="interior-lounge" sizes="(max-width: 920px) 92vw, 56vw" />
           </div>
+          <figcaption>
+            <span class="folio-num">II.</span>
+            <span>Гостиная ожидания с видом во внутренний сад и библиотекой по искусству</span>
+          </figcaption>
+        </figure>
+
+        <div class="about-gallery__stack">
+          <figure class="gallery-plate" data-reveal>
+            <div class="media-frame gallery-plate__frame">
+              <ClinicPhoto photoKey="treatment-suite" sizes="(max-width: 920px) 92vw, 38vw" />
+            </div>
+            <figcaption>
+              <span class="folio-num">III.</span>
+              <span>Кабинет эстетической дерматологии и уходовых протоколов</span>
+            </figcaption>
+          </figure>
+
+          <figure class="gallery-plate" data-reveal>
+            <div class="media-frame gallery-plate__frame">
+              <ClinicPhoto photoKey="diagnostic-cabinet" sizes="(max-width: 920px) 92vw, 38vw" />
+            </div>
+            <figcaption>
+              <span class="folio-num">IV.</span>
+              <span>Кабинет превентивной терапии для неспешного врачебного диалога</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. THREE PRINCIPLES (ARCHITECTURAL COLUMNS) -->
+  <section class="section section--sand" aria-labelledby="principles-heading">
+    <div class="container">
+      <div class="principles-head" data-reveal>
+        <p class="eyebrow">Клиническая этика</p>
+        <h2 id="principles-heading" class="heading-2">
+          Три правила, на которых держится доверие
+        </h2>
+      </div>
+
+      <div class="principles-columns">
+        <article class="principle-col" data-reveal>
+          <span class="principle-col__roman">I.</span>
+          <h3 class="heading-3 principle-col__title">Достаточное время в расписании</h3>
+          <p>
+            {
+              typograf(
+                'Первичные приёмы планируются с запасом до шестидесяти минут, а между визитами заложены паузы. Вы не пересекаетесь с очередью в коридоре, а врач не смотрит на часы во время разговора.'
+              )
+            }
+          </p>
         </article>
 
-        <article class="principle-item" data-reveal>
-          <span class="principle-item__num tabular">02</span>
-          <div>
-            <h3 class="heading-3">Принцип разумной достаточности</h3>
-            <p>
-              {
-                typograf(
-                  'Мы не назначаем длинные панели анализов без показаний и не предлагаем травмирующие процедуры там, где коже сначала нужен покой и восстановление защитного барьера.'
-                )
-              }
-            </p>
-          </div>
+        <article class="principle-col" data-reveal>
+          <span class="principle-col__roman">II.</span>
+          <h3 class="heading-3 principle-col__title">Принцип разумной достаточности</h3>
+          <p>
+            {
+              typograf(
+                'Мы не назначаем длинные панели анализов без показаний и не предлагаем травмирующие процедуры там, где коже сначала нужен покой и восстановление защитного барьера.'
+              )
+            }
+          </p>
         </article>
 
-        <article class="principle-item" data-reveal>
-          <span class="principle-item__num tabular">03</span>
-          <div>
-            <h3 class="heading-3">Совместный взгляд терапевта и дерматолога</h3>
-            <p>
-              {
-                typograf(
-                  'Состояние кожи тесно связано со сном, обменом железа и уровнем стресса. Когда оба направления находятся под одной крышей, рекомендации не противоречат друг другу.'
-                )
-              }
-            </p>
-          </div>
+        <article class="principle-col" data-reveal>
+          <span class="principle-col__roman">III.</span>
+          <h3 class="heading-3 principle-col__title">Совместный взгляд двух специальностей</h3>
+          <p>
+            {
+              typograf(
+                'Состояние кожи тесно связано со сном, обменом железа и уровнем стресса. Когда терапевт и дерматолог ведут практику рядом, рекомендации согласованы и не противоречат друг другу.'
+              )
+            }
+          </p>
         </article>
       </div>
     </div>
   </section>
 
-  <!-- 3. DIALOGUE & EQUIPMENT (TWO STAGGERED REAL PHOTOS AT NATIVE SCALE) -->
+  <!-- 5. CLINICAL DIALOGUE & INSTRUMENTATION -->
   <section class="section" aria-labelledby="equipment-heading">
-    <div class="container about-spaces">
-      <div class="about-space-row" data-reveal>
-        <div class="about-space-row__media">
-          <AuraVisual
+    <div class="container about-practice">
+      <div class="about-practice__row" data-reveal>
+        <div class="media-frame about-practice__media">
+          <ClinicPhoto
             photoKey="consultation-session"
-            auraPreset="mint-peach"
-            aspect="landscape"
             sizes="(max-width: 768px) 92vw, 480px"
           />
         </div>
-        <div class="about-space-row__copy">
+        <div class="about-practice__copy">
           <p class="eyebrow">Культура консультации</p>
           <h2 class="heading-2">Ясный язык вместо сложных терминов</h2>
           <p>
             {
               typograf(
-                'На приёме специалист разбирает снимки, дерматоскопическую картину или лабораторные бланки вместе с вами на экране и проговаривает смысл каждого показателя. После встречи остаётся структурированная письменная памятка.'
+                'На приёме специалист разбирает снимки, дерматоскопическую картину или лабораторные бланки вместе с вами на экране и проговаривает смысл каждого показателя. После встречи у пациента остаётся структурированная письменная памятка.'
               )
             }
           </p>
-          <a href={withBase('/vrachi/')} class="btn btn--outline btn--sm">
-            Познакомиться с врачами
+          <a href={withBase('/vrachi/')} class="link-editorial">
+            <span>Познакомиться с врачами клиники</span>
+            <span aria-hidden="true">→</span>
           </a>
         </div>
       </div>
 
-      <div class="about-space-row about-space-row--reverse" data-reveal>
-        <div class="about-space-row__media">
-          <AuraVisual
+      <div class="about-practice__row about-practice__row--reverse" data-reveal>
+        <div class="media-frame about-practice__media">
+          <ClinicPhoto
             photoKey="laser-device"
-            auraPreset="peach-lilac"
-            aspect="landscape"
             sizes="(max-width: 768px) 92vw, 480px"
           />
         </div>
-        <div class="about-space-row__copy">
-          <p class="eyebrow">Оснащение кабинетов</p>
+        <div class="about-practice__copy">
+          <p class="eyebrow">Медицинское оснащение</p>
           <h2 id="equipment-heading" class="heading-2">
             Деликатные аппаратные и оптические системы
           </h2>
@@ -157,116 +237,217 @@ const { licenses } = await getSiteData();
               )
             }
           </p>
-          <a href={withBase('/uslugi/apparatnaya-kosmetologiya/')} class="btn btn--outline btn--sm">
-            Аппаратные протоколы
+          <a href={withBase('/uslugi/apparatnaya-kosmetologiya/')} class="link-editorial">
+            <span>Изучить аппаратные протоколы</span>
+            <span aria-hidden="true">→</span>
           </a>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 4. CONDITIONAL LICENSES BLOCK (renders nothing when licenses collection is empty) -->
+  <!-- 6. CONDITIONAL LICENSES BLOCK -->
   <LicensesBlock licenses={licenses} />
 
-  <BookingBand />
+  <BookingBand variant="dark" />
 </BaseLayout>
 
 <style>
-  .about-hero__top {
-    max-width: 48rem;
+  .about-opening__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.92fr);
+    gap: clamp(1.75rem, 4vw, 3.75rem);
+    align-items: end;
     margin-bottom: clamp(2rem, 4.5vw, 3.25rem);
   }
 
-  .about-hero__title {
-    margin-bottom: 1.25rem;
+  .about-opening__panorama {
+    margin: 0;
   }
 
-  .about-hero__panorama {
-    border-radius: var(--radius-hero);
-    aspect-ratio: 16 / 9;
-    max-height: 620px;
+  .about-opening__frame {
+    aspect-ratio: 16 / 8.8;
+    max-height: 640px;
   }
 
-  .about-principles {
+  .about-opening__caption {
+    margin-top: 0.85rem;
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+  }
+
+  /* Essay */
+  .about-essay__grid {
     display: grid;
-    grid-template-columns: minmax(240px, 0.8fr) minmax(0, 1.4fr);
+    grid-template-columns: minmax(240px, 0.72fr) minmax(0, 1.48fr);
     gap: clamp(2rem, 5vw, 4.5rem);
     align-items: start;
   }
 
-  .about-principles__list {
-    border-top: 1px solid var(--hairline-strong);
-  }
-
-  .principle-item {
-    padding-block: 1.75rem;
-    border-bottom: 1px solid var(--hairline);
+  .about-essay__columns {
     display: grid;
-    grid-template-columns: 54px minmax(0, 1fr);
-    gap: 1.25rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.25rem;
   }
 
-  .principle-item__num {
-    font-family: var(--font-display);
-    font-size: 1.85rem;
-    line-height: 1;
-    color: var(--teal);
+  .about-essay__columns p {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.72;
+    color: var(--ink-secondary);
   }
 
-  .principle-item h3 {
-    margin-bottom: 0.5rem;
+  /* Gallery Triptych */
+  .about-gallery__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+    gap: 2rem;
+    align-items: end;
+    padding-bottom: 1.75rem;
+    margin-bottom: 2.25rem;
+    border-bottom: 1px solid var(--hairline-strong);
   }
 
-  .principle-item p {
+  .about-gallery__sub {
     margin: 0;
     color: var(--ink-secondary);
   }
 
-  .about-spaces {
+  .about-gallery__triptych {
+    display: grid;
+    grid-template-columns: 1.35fr 0.85fr;
+    gap: 1.75rem;
+    align-items: start;
+  }
+
+  .about-gallery__stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+
+  .gallery-plate {
+    margin: 0;
+  }
+
+  .gallery-plate--wide .gallery-plate__frame {
+    aspect-ratio: 16 / 11;
+  }
+
+  .about-gallery__stack .gallery-plate__frame {
+    aspect-ratio: 16 / 10;
+  }
+
+  .gallery-plate figcaption {
+    margin-top: 0.65rem;
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+  }
+
+  /* Principles */
+  .principles-head {
+    padding-bottom: 1.75rem;
+    margin-bottom: 2.25rem;
+    border-bottom: 1px solid var(--hairline-strong);
+  }
+
+  .principles-columns {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.25rem;
+  }
+
+  .principle-col + .principle-col {
+    padding-left: 2.25rem;
+    border-left: 1px solid var(--hairline-strong);
+  }
+
+  .principle-col__roman {
+    display: block;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 2rem;
+    line-height: 1;
+    color: var(--olive);
+    margin-bottom: 0.9rem;
+  }
+
+  .principle-col__title {
+    margin-bottom: 0.65rem;
+  }
+
+  .principle-col p {
+    margin: 0;
+    font-size: 0.93rem;
+    line-height: 1.62;
+    color: var(--ink-secondary);
+  }
+
+  /* Practice spreads */
+  .about-practice {
     display: flex;
     flex-direction: column;
     gap: clamp(3rem, 6vw, 5rem);
   }
 
-  .about-space-row {
+  .about-practice__row {
     display: grid;
     grid-template-columns: minmax(260px, 480px) minmax(0, 1fr);
-    gap: clamp(2rem, 4.5vw, 4rem);
+    gap: clamp(2rem, 4.5vw, 4.25rem);
     align-items: center;
   }
 
-  .about-space-row--reverse {
+  .about-practice__row--reverse {
     grid-template-columns: minmax(0, 1fr) minmax(260px, 480px);
   }
 
-  .about-space-row--reverse .about-space-row__media {
+  .about-practice__row--reverse .about-practice__media {
     order: 2;
     justify-self: end;
   }
 
-  .about-space-row__media {
+  .about-practice__media {
     max-width: 480px;
     width: 100%;
+    aspect-ratio: 6 / 5;
   }
 
-  .about-space-row__copy h2 {
+  .about-practice__copy h2 {
     margin-bottom: 1rem;
   }
 
-  .about-space-row__copy p {
-    margin: 0 0 1.15rem;
+  .about-practice__copy p {
+    margin: 0 0 1.25rem;
     color: var(--ink-secondary);
     max-width: 58ch;
   }
 
-  @media (max-width: 920px) {
-    .about-principles,
-    .about-space-row,
-    .about-space-row--reverse {
+  @media (max-width: 980px) {
+    .about-opening__head,
+    .about-essay__grid,
+    .about-essay__columns,
+    .about-gallery__head,
+    .about-gallery__triptych,
+    .principles-columns,
+    .about-practice__row,
+    .about-practice__row--reverse {
       grid-template-columns: 1fr;
     }
 
-    .about-space-row--reverse .about-space-row__media {
+    .principle-col + .principle-col {
+      padding-left: 0;
+      border-left: 0;
+      padding-top: 1.75rem;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .about-practice__row--reverse .about-practice__media {
       order: 0;
       justify-self: start;
     }

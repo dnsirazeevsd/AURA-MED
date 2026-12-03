@@ -1,17 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <radialGradient id="aura-p" cx="30%" cy="28%" r="55%">
-      <stop offset="0%" stop-color="#F6C9B0" stop-opacity="0.9"/>
-      <stop offset="100%" stop-color="#F7F3EE" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="aura-m" cx="74%" cy="72%" r="58%">
-      <stop offset="0%" stop-color="#BFE6DA" stop-opacity="0.95"/>
-      <stop offset="100%" stop-color="#F7F3EE" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-  <rect width="64" height="64" rx="18" fill="#F7F3EE"/>
-  <rect width="64" height="64" rx="18" fill="url(#aura-p)"/>
-  <rect width="64" height="64" rx="18" fill="url(#aura-m)"/>
-  <circle cx="32" cy="32" r="22" stroke="#0F4C4A" stroke-width="1.25" stroke-opacity="0.32"/>
-  <path d="M32 16.5L21.5 45.5H24.9L27.6 37.8H36.4L39.1 45.5H42.5L32 16.5ZM28.7 34.8L32 25.1L35.3 34.8H28.7Z" fill="#0F4C4A"/>
+  <rect width="64" height="64" rx="4" fill="#1D241E"/>
+  <rect x="5.5" y="5.5" width="53" height="53" rx="1.5" stroke="#F5F1E9" stroke-opacity="0.22" stroke-width="1"/>
+  <path d="M32 15.5L21 46.5H24.2L27.1 38.2H36.9L39.8 46.5H43L32 15.5ZM28.1 35.4L32 24.1L35.9 35.4H28.1Z" fill="#F5F1E9"/>
 </svg>

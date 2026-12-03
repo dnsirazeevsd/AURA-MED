@@ -17,14 +17,15 @@ const { reviews, showAllLink = true } = Astro.props;
       <div class="container">
         <div class="reviews-section__head" data-reveal>
           <div>
-            <p class="eyebrow">Впечатления пациентов</p>
+            <p class="eyebrow">Отклики пациентов</p>
             <h2 id="reviews-heading" class="heading-2">
-              Слова тех, кто был <em>на приёме</em>
+              Впечатления после очного визита
             </h2>
           </div>
           {showAllLink && (
-            <a href={withBase('/otzyvy/')} class="btn btn--outline btn--sm">
-              Все отзывы
+            <a href={withBase('/otzyvy/')} class="link-editorial">
+              <span>Все отзывы</span>
+              <span aria-hidden="true">→</span>
             </a>
           )}
         </div>
@@ -32,7 +33,7 @@ const { reviews, showAllLink = true } = Astro.props;
         <div class="reviews-section__grid">
           {reviews.slice(0, 4).map((rev) => (
             <article class="review-entry" data-direction={rev.data.direction} data-reveal>
-              <p class="review-entry__text">{typograf(rev.data.text)}</p>
+              <blockquote class="review-entry__quote">{typograf(rev.data.text)}</blockquote>
               <footer class="review-entry__meta">
                 <span class="review-entry__author">{rev.data.author}</span>
                 <span class="review-entry__date tabular">{formatDateRu(rev.data.publishedAt)}</span>
@@ -52,40 +53,39 @@ const { reviews, showAllLink = true } = Astro.props;
     align-items: flex-end;
     justify-content: space-between;
     gap: 1.5rem;
-    margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
+    margin-bottom: 2.25rem;
+    border-bottom: 1px solid var(--hairline-strong);
   }
 
   .reviews-section__grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.5rem;
+    gap: 2.5rem;
   }
 
   .review-entry {
-    padding: 1.75rem;
-    border-radius: var(--radius-card);
-    background-color: var(--bg-surface);
-    border: 1px solid var(--hairline);
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--hairline);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 1.25rem;
+    gap: 1.35rem;
   }
 
-  .review-entry__text {
+  .review-entry__quote {
     margin: 0;
-    font-size: 1rem;
-    line-height: 1.65;
-    color: var(--ink-secondary);
+    font-family: var(--font-display);
+    font-size: 1.38rem;
+    line-height: 1.42;
+    color: var(--ink);
   }
 
   .review-entry__meta {
-    padding-top: 1rem;
-    border-top: 1px solid var(--hairline);
     display: flex;
     justify-content: space-between;
     gap: 1rem;
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     color: var(--ink-muted);
   }
 

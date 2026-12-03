@@ -12,19 +12,20 @@ const { licenses } = Astro.props;
 
 {
   licenses.length > 0 && (
-    <section class="section section--surface" aria-labelledby="licenses-heading">
+    <section class="section section--paper" aria-labelledby="licenses-heading">
       <div class="container">
         <div class="licenses-block__head" data-reveal>
-          <p class="eyebrow">Официальные документы</p>
+          <p class="eyebrow">Реестр и нормативные сведения</p>
           <h2 id="licenses-heading" class="heading-2">
-            Лицензии и <em>разрешительная документация</em>
+            Лицензии и разрешительная документация
           </h2>
         </div>
 
         <ul class="licenses-block__list">
-          {licenses.map((lic) => (
+          {licenses.map((lic, idx) => (
             <li class="licenses-block__item" data-reveal>
-              <div>
+              <span class="licenses-block__num tabular">0{idx + 1}</span>
+              <div class="licenses-block__body">
                 <h3 class="licenses-block__title">{typograf(lic.data.title)}</h3>
                 <p class="licenses-block__scope">{typograf(lic.data.scope)}</p>
                 <p class="licenses-block__issuer">
@@ -54,34 +55,46 @@ const { licenses } = Astro.props;
     list-style: none;
     margin: 0;
     padding: 0;
-    border-top: 1px solid var(--hairline);
+    border-top: 1px solid var(--hairline-strong);
   }
 
   .licenses-block__item {
-    padding-block: 1.5rem;
+    padding-block: 1.65rem;
     border-bottom: 1px solid var(--hairline);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    align-items: baseline;
     gap: 1.25rem;
+  }
+
+  .licenses-block__num {
+    font-size: 0.76rem;
+    letter-spacing: 0.12em;
+    color: var(--ink-subtle);
   }
 
   .licenses-block__title {
     font-family: var(--font-display);
-    font-size: 1.5rem;
+    font-size: 1.55rem;
     margin: 0 0 0.35rem;
   }
 
   .licenses-block__scope {
-    margin: 0 0 0.3rem;
+    margin: 0 0 0.35rem;
     font-size: 0.95rem;
     color: var(--ink-secondary);
   }
 
   .licenses-block__issuer {
     margin: 0;
-    font-size: 0.84rem;
+    font-size: 0.82rem;
     color: var(--ink-muted);
+  }
+
+  @media (max-width: 720px) {
+    .licenses-block__item {
+      grid-template-columns: 1fr;
+      gap: 0.65rem;
+    }
   }
 </style>
