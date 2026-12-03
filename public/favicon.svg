@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <radialGradient id="aura-p" cx="30%" cy="28%" r="55%">
+      <stop offset="0%" stop-color="#F6C9B0" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#F7F3EE" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="aura-m" cx="74%" cy="72%" r="58%">
+      <stop offset="0%" stop-color="#BFE6DA" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#F7F3EE" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="#F7F3EE"/>
+  <rect width="64" height="64" rx="18" fill="url(#aura-p)"/>
+  <rect width="64" height="64" rx="18" fill="url(#aura-m)"/>
+  <circle cx="32" cy="32" r="22" stroke="#0F4C4A" stroke-width="1.25" stroke-opacity="0.32"/>
+  <path d="M32 16.5L21.5 45.5H24.9L27.6 37.8H36.4L39.1 45.5H42.5L32 16.5ZM28.7 34.8L32 25.1L35.3 34.8H28.7Z" fill="#0F4C4A"/>
+</svg>

@@ -1,0 +1,434 @@
+[
+  {
+    "id": "cosm-consult-primary",
+    "code": "КД-01",
+    "title": "Первичная консультация врача-дерматолога, косметолога с планом ухода",
+    "direction": "kosmetologiya",
+    "categorySlug": "dermatologiya-i-uhod",
+    "groupTitle": "Консультации и диагностика кожи",
+    "duration": "60 мин",
+    "priceFrom": 4500
+  },
+  {
+    "id": "cosm-consult-repeat",
+    "code": "КД-02",
+    "title": "Повторный приём врача-дерматолога и коррекция домашнего протокола",
+    "direction": "kosmetologiya",
+    "categorySlug": "dermatologiya-i-uhod",
+    "groupTitle": "Консультации и диагностика кожи",
+    "duration": "40 мин",
+    "priceFrom": 3200
+  },
+  {
+    "id": "cosm-dermatoscopy",
+    "code": "КД-03",
+    "title": "Консультация дерматолога и оптическая дерматоскопия новообразований",
+    "direction": "kosmetologiya",
+    "categorySlug": "dermatologiya-i-uhod",
+    "groupTitle": "Консультации и диагностика кожи",
+    "duration": "50 мин",
+    "priceFrom": 5200,
+    "serviceSlug": "cifrovaya-dermatoskopiya"
+  },
+  {
+    "id": "cosm-dermatoscopy-single",
+    "code": "КД-04",
+    "title": "Прицельная дерматоскопия отдельного элемента кожи (до 3 зон)",
+    "direction": "kosmetologiya",
+    "categorySlug": "dermatologiya-i-uhod",
+    "groupTitle": "Консультации и диагностика кожи",
+    "duration": "25 мин",
+    "priceFrom": 2400
+  },
+  {
+    "id": "cosm-skin-moisture-test",
+    "code": "КД-05",
+    "title": "Оценка состояния гидролипидной мантии и чувствительности кожи",
+    "direction": "kosmetologiya",
+    "categorySlug": "dermatologiya-i-uhod",
+    "groupTitle": "Консультации и диагностика кожи",
+    "duration": "30 мин",
+    "priceFrom": 2800
+  },
+  {
+    "id": "cosm-laser-renewal",
+    "code": "АК-01",
+    "title": "Деликатное неабляционное лазерное обновление кожи лица",
+    "direction": "kosmetologiya",
+    "categorySlug": "apparatnaya-kosmetologiya",
+    "groupTitle": "Аппаратная и световая косметология",
+    "duration": "60 мин",
+    "priceFrom": 14500,
+    "serviceSlug": "lazernoe-obnovlenie-kozhi"
+  },
+  {
+    "id": "cosm-laser-neck",
+    "code": "АК-02",
+    "title": "Лазерное обновление кожи лица и шеи (комплексная зона)",
+    "direction": "kosmetologiya",
+    "categorySlug": "apparatnaya-kosmetologiya",
+    "groupTitle": "Аппаратная и световая косметология",
+    "duration": "75 мин",
+    "priceFrom": 18900
+  },
+  {
+    "id": "cosm-phototherapy-face",
+    "code": "АК-03",
+    "title": "Световая фототерапия тона кожи и сосудистого рисунка (лицо)",
+    "direction": "kosmetologiya",
+    "categorySlug": "apparatnaya-kosmetologiya",
+    "groupTitle": "Аппаратная и световая косметология",
+    "duration": "45 мин",
+    "priceFrom": 11800,
+    "serviceSlug": "fototerapiya-tona-kozhi"
+  },
+  {
+    "id": "cosm-phototherapy-local",
+    "code": "АК-04",
+    "title": "Локальная фототерапия отдельных сосудистых или пигментных участков",
+    "direction": "kosmetologiya",
+    "categorySlug": "apparatnaya-kosmetologiya",
+    "groupTitle": "Аппаратная и световая косметология",
+    "duration": "30 мин",
+    "priceFrom": 6500
+  },
+  {
+    "id": "cosm-rf-microneedle",
+    "code": "АК-05",
+    "title": "Микроигольчатая радиочастотная терапия лица с индивидуальной насадкой",
+    "direction": "kosmetologiya",
+    "categorySlug": "apparatnaya-kosmetologiya",
+    "groupTitle": "Аппаратная и световая косметология",
+    "duration": "75 мин",
+    "priceFrom": 22000,
+    "serviceSlug": "mikroigolchatyj-rf-lifting"
+  },
+  {
+    "id": "cosm-rf-periorbital",
+    "code": "АК-06",
+    "title": "Деликатная радиочастотная проработка периорбитальной области",
+    "direction": "kosmetologiya",
+    "categorySlug": "apparatnaya-kosmetologiya",
+    "groupTitle": "Аппаратная и световая косметология",
+    "duration": "45 мин",
+    "priceFrom": 12400
+  },
+  {
+    "id": "cosm-led-recovery",
+    "code": "АК-07",
+    "title": "Низкоинтенсивная фотобиомодуляция (LED-поддержка восстановления)",
+    "direction": "kosmetologiya",
+    "categorySlug": "apparatnaya-kosmetologiya",
+    "groupTitle": "Аппаратная и световая косметология",
+    "duration": "30 мин",
+    "priceFrom": 3900
+  },
+  {
+    "id": "cosm-microcurrent",
+    "code": "АК-08",
+    "title": "Микротоковый лимфодренажный протокол лица и шеи",
+    "direction": "kosmetologiya",
+    "categorySlug": "apparatnaya-kosmetologiya",
+    "groupTitle": "Аппаратная и световая косметология",
+    "duration": "50 мин",
+    "priceFrom": 6200
+  },
+  {
+    "id": "cosm-biorevitalization",
+    "code": "ЭУ-01",
+    "title": "Инъекционная биоревитализация и восполнение гидрорезерва кожи",
+    "direction": "kosmetologiya",
+    "categorySlug": "dermatologiya-i-uhod",
+    "groupTitle": "Инъекционные и уходовые протоколы",
+    "duration": "60 мин",
+    "priceFrom": 13500,
+    "serviceSlug": "biorevitalizaciya-gidrataciya"
+  },
+  {
+    "id": "cosm-amino-support",
+    "code": "ЭУ-02",
+    "title": "Интрадермальное введение аминокислотно-пептидного комплекса",
+    "direction": "kosmetologiya",
+    "categorySlug": "dermatologiya-i-uhod",
+    "groupTitle": "Инъекционные и уходовые протоколы",
+    "duration": "60 мин",
+    "priceFrom": 15200
+  },
+  {
+    "id": "cosm-mesotherapy-scalp",
+    "code": "ЭУ-03",
+    "title": "Поддерживающий инъекционный протокол кожи головы по показаниям",
+    "direction": "kosmetologiya",
+    "categorySlug": "dermatologiya-i-uhod",
+    "groupTitle": "Инъекционные и уходовые протоколы",
+    "duration": "45 мин",
+    "priceFrom": 8400
+  },
+  {
+    "id": "cosm-barrier-care",
+    "code": "ЭУ-04",
+    "title": "Восстанавливающий барьерный ферментный уход для чувствительной кожи",
+    "direction": "kosmetologiya",
+    "categorySlug": "dermatologiya-i-uhod",
+    "groupTitle": "Инъекционные и уходовые протоколы",
+    "duration": "65 мин",
+    "priceFrom": 7400,
+    "serviceSlug": "barernyj-fermentnyj-uhod"
+  },
+  {
+    "id": "cosm-pha-peel",
+    "code": "ЭУ-05",
+    "title": "Мягкий всесезонный полигидроксикислотный (PHA) пилинг",
+    "direction": "kosmetologiya",
+    "categorySlug": "dermatologiya-i-uhod",
+    "groupTitle": "Инъекционные и уходовые протоколы",
+    "duration": "45 мин",
+    "priceFrom": 6800
+  },
+  {
+    "id": "cosm-azelaic-care",
+    "code": "ЭУ-06",
+    "title": "Азелаиновый дерматологический протокол при склонности к покраснениям",
+    "direction": "kosmetologiya",
+    "categorySlug": "dermatologiya-i-uhod",
+    "groupTitle": "Инъекционные и уходовые протоколы",
+    "duration": "50 мин",
+    "priceFrom": 7100
+  },
+  {
+    "id": "cosm-ultrasonic-hygiene",
+    "code": "ЭУ-07",
+    "title": "Атравматичное комбинированное очищение кожи с успокаивающей маской",
+    "direction": "kosmetologiya",
+    "categorySlug": "dermatologiya-i-uhod",
+    "groupTitle": "Инъекционные и уходовые протоколы",
+    "duration": "70 мин",
+    "priceFrom": 7900
+  },
+  {
+    "id": "cosm-post-procedure-care",
+    "code": "ЭУ-08",
+    "title": "Успокаивающий липидовосстанавливающий уход после аппаратных методик",
+    "direction": "kosmetologiya",
+    "categorySlug": "dermatologiya-i-uhod",
+    "groupTitle": "Инъекционные и уходовые протоколы",
+    "duration": "45 мин",
+    "priceFrom": 5600
+  },
+  {
+    "id": "ther-primary-extended",
+    "code": "ПТ-01",
+    "title": "Расширенный первичный приём врача-терапевта (сбор анамнеза и осмотр)",
+    "direction": "terapiya",
+    "categorySlug": "preventivnaya-terapiya",
+    "groupTitle": "Консультации терапевта",
+    "duration": "60 мин",
+    "priceFrom": 5500,
+    "serviceSlug": "pervichnyj-priem-terapevta"
+  },
+  {
+    "id": "ther-repeat",
+    "code": "ПТ-02",
+    "title": "Повторный приём врача-терапевта по динамике наблюдения",
+    "direction": "terapiya",
+    "categorySlug": "preventivnaya-terapiya",
+    "groupTitle": "Консультации терапевта",
+    "duration": "40 мин",
+    "priceFrom": 3900
+  },
+  {
+    "id": "ther-lab-review",
+    "code": "ПТ-03",
+    "title": "Клинический разбор готовых лабораторных показателей и план наблюдения",
+    "direction": "terapiya",
+    "categorySlug": "preventivnaya-terapiya",
+    "groupTitle": "Консультации терапевта",
+    "duration": "50 мин",
+    "priceFrom": 4900,
+    "serviceSlug": "razbor-laboratornyh-pokazatelej"
+  },
+  {
+    "id": "ther-sleep-fatigue",
+    "code": "ПТ-04",
+    "title": "Консультация терапевта по режиму сна и хронической усталости",
+    "direction": "terapiya",
+    "categorySlug": "preventivnaya-terapiya",
+    "groupTitle": "Консультации терапевта",
+    "duration": "60 мин",
+    "priceFrom": 5800,
+    "serviceSlug": "korrekciya-sna-i-ustalosti"
+  },
+  {
+    "id": "ther-nutrition-rhythm",
+    "code": "ПТ-05",
+    "title": "Консультация по повседневному рациону и пищевым привычкам",
+    "direction": "terapiya",
+    "categorySlug": "preventivnaya-terapiya",
+    "groupTitle": "Консультации терапевта",
+    "duration": "55 мин",
+    "priceFrom": 5200
+  },
+  {
+    "id": "ther-pre-travel",
+    "code": "ПТ-06",
+    "title": "Профилактическая беседа перед сменой часовых поясов и высокими нагрузками",
+    "direction": "terapiya",
+    "categorySlug": "preventivnaya-terapiya",
+    "groupTitle": "Консультации терапевта",
+    "duration": "45 мин",
+    "priceFrom": 4400
+  },
+  {
+    "id": "ther-second-opinion",
+    "code": "ПТ-07",
+    "title": "Систематизация медицинской документации и второе терапевтическое мнение",
+    "direction": "terapiya",
+    "categorySlug": "preventivnaya-terapiya",
+    "groupTitle": "Консультации терапевта",
+    "duration": "60 мин",
+    "priceFrom": 6400
+  },
+  {
+    "id": "diag-checkup-balance",
+    "code": "ЧД-01",
+    "title": "Базовый терапевтический чекап «Равновесие» (два визита и лабораторный блок)",
+    "direction": "terapiya",
+    "categorySlug": "chekapy-i-diagnostika",
+    "groupTitle": "Чекапы и комплексная диагностика",
+    "duration": "2 визита",
+    "priceFrom": 18500,
+    "serviceSlug": "bazovyj-chekap-ravnovesie"
+  },
+  {
+    "id": "diag-cardiometabolic",
+    "code": "ЧД-02",
+    "title": "Кардиометаболический скрининг и оценка индивидуальных факторов риска",
+    "direction": "terapiya",
+    "categorySlug": "chekapy-i-diagnostika",
+    "groupTitle": "Чекапы и комплексная диагностика",
+    "duration": "2 визита",
+    "priceFrom": 21400,
+    "serviceSlug": "kardiometabolicheskij-profil"
+  },
+  {
+    "id": "diag-deficiency-screen",
+    "code": "ЧД-03",
+    "title": "Диагностика дефицитных состояний и оценка нутритивного статуса",
+    "direction": "terapiya",
+    "categorySlug": "chekapy-i-diagnostika",
+    "groupTitle": "Чекапы и комплексная диагностика",
+    "duration": "2 визита",
+    "priceFrom": 15900,
+    "serviceSlug": "skrining-deficitnyh-sostoyanij"
+  },
+  {
+    "id": "diag-ecg-rest",
+    "code": "ЧД-04",
+    "title": "Регистрация электрокардиограммы в покое с врачебной расшифровкой",
+    "direction": "terapiya",
+    "categorySlug": "chekapy-i-diagnostika",
+    "groupTitle": "Функциональная и инструментальная диагностика",
+    "duration": "25 мин",
+    "priceFrom": 2600
+  },
+  {
+    "id": "diag-bioimpedance",
+    "code": "ЧД-05",
+    "title": "Биоимпедансный анализ состава тела с комментарием врача-терапевта",
+    "direction": "terapiya",
+    "categorySlug": "chekapy-i-diagnostika",
+    "groupTitle": "Функциональная и инструментальная диагностика",
+    "duration": "30 мин",
+    "priceFrom": 3400
+  },
+  {
+    "id": "diag-bp-diary-review",
+    "code": "ЧД-06",
+    "title": "Анализ суточного профиля артериального давления и пульса",
+    "direction": "terapiya",
+    "categorySlug": "chekapy-i-diagnostika",
+    "groupTitle": "Функциональная и инструментальная диагностика",
+    "duration": "35 мин",
+    "priceFrom": 3200
+  },
+  {
+    "id": "diag-spirometry",
+    "code": "ЧД-07",
+    "title": "Оценка функции внешнего дыхания (базовая спирометрия)",
+    "direction": "terapiya",
+    "categorySlug": "chekapy-i-diagnostika",
+    "groupTitle": "Функциональная и инструментальная диагностика",
+    "duration": "30 мин",
+    "priceFrom": 2900
+  },
+  {
+    "id": "diag-lab-general",
+    "code": "ЧД-08",
+    "title": "Базовая общеклиническая и биохимическая лабораторная панель (с забором)",
+    "direction": "terapiya",
+    "categorySlug": "chekapy-i-diagnostika",
+    "groupTitle": "Лабораторные панели и специальные программы",
+    "duration": "20 мин",
+    "priceFrom": 6200
+  },
+  {
+    "id": "diag-lab-iron-vitamins",
+    "code": "ЧД-09",
+    "title": "Лабораторный профиль обмена железа, витамина D и витаминов группы B",
+    "direction": "terapiya",
+    "categorySlug": "chekapy-i-diagnostika",
+    "groupTitle": "Лабораторные панели и специальные программы",
+    "duration": "20 мин",
+    "priceFrom": 6900
+  },
+  {
+    "id": "diag-lab-thyroid",
+    "code": "ЧД-10",
+    "title": "Скрининговая лабораторная панель показателей щитовидной железы",
+    "direction": "terapiya",
+    "categorySlug": "chekapy-i-diagnostika",
+    "groupTitle": "Лабораторные панели и специальные программы",
+    "duration": "20 мин",
+    "priceFrom": 4300
+  },
+  {
+    "id": "diag-lab-lipid",
+    "code": "ЧД-11",
+    "title": "Развёрнутый липидный спектр и маркеры углеводного обмена",
+    "direction": "terapiya",
+    "categorySlug": "chekapy-i-diagnostika",
+    "groupTitle": "Лабораторные панели и специальные программы",
+    "duration": "20 мин",
+    "priceFrom": 4800
+  },
+  {
+    "id": "promo-first-visit",
+    "code": "СП-01",
+    "title": "Комплексный визит «Первое знакомство»: консультация терапевта и ЭКГ",
+    "direction": "terapiya",
+    "categorySlug": "preventivnaya-terapiya",
+    "groupTitle": "Лабораторные панели и специальные программы",
+    "duration": "75 мин",
+    "priceFrom": 6900
+  },
+  {
+    "id": "promo-calm-barrier",
+    "code": "СП-02",
+    "title": "Сезонная программа «Спокойный барьер кожи»: осмотр дерматолога и уход",
+    "direction": "kosmetologiya",
+    "categorySlug": "dermatologiya-i-uhod",
+    "groupTitle": "Инъекционные и уходовые протоколы",
+    "duration": "90 мин",
+    "priceFrom": 9800
+  },
+  {
+    "id": "promo-care-certificate",
+    "code": "СП-03",
+    "title": "Именной сертификат заботы AURA MED в конверте ручной сборки",
+    "direction": "kosmetologiya",
+    "categorySlug": "dermatologiya-i-uhod",
+    "groupTitle": "Консультации и диагностика кожи",
+    "duration": "по номиналу",
+    "priceFrom": 5000
+  }
+]

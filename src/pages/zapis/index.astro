@@ -1,0 +1,858 @@
+---
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { siteConfig, withBase } from '../../config/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getSiteData } from '../../utils/data';
+import { typograf } from '../../utils/format';
+
+const { directions, services, doctors, promos, getPrice } = await getSiteData();
+
+const timeSlots = [
+  '09:30',
+  '11:00',
+  '12:30',
+  '14:30',
+  '16:00',
+  '17:30',
+  '19:00',
+];
+
+const payload = {
+  formEndpoint: siteConfig.formEndpoint,
+  phoneHref: siteConfig.contacts.phoneHref,
+  phoneFormatted: siteConfig.contacts.phoneFormatted,
+  directions: directions.map((d) => ({
+    id: d.id,
+    title: d.data.title,
+    shortTitle: d.data.shortTitle,
+  })),
+  services: services.map((s) => ({
+    id: s.id,
+    title: s.data.title,
+    direction: s.data.direction,
+    duration: s.data.duration,
+    priceFormatted: getPrice(s.data.priceId).formatted,
+  })),
+  doctors: doctors.map((d) => ({
+    id: d.id,
+    name: d.data.name,
+    role: d.data.role,
+    direction: d.data.direction,
+    serviceSlugs: d.data.serviceSlugs,
+    scheduleNote: d.data.scheduleNote,
+  })),
+  promos: promos.map((p) => ({
+    id: p.id,
+    title: p.data.title,
+  })),
+};
+
+const stepLabels = [
+  'Направление',
+  'Услуга',
+  'Специалист',
+  'Дата и время',
+  'Контакты',
+  'Проверка',
+];
+---
+
+<BaseLayout
+  title="Запись на приём"
+  description="Пошаговое оформление визита в клинику AURA MED: выбор направления, услуги, специалиста и удобного времени."
+>
+  <section class="section booking-page" data-booking-root aria-labelledby="booking-heading">
+    <div class="container">
+      <Breadcrumbs items={[{ label: 'Запись на приём' }]} />
+
+      <div class="booking-head">
+        <div>
+          <p class="eyebrow">Оформление визита</p>
+          <h1 id="booking-heading" class="heading-1">
+            Запись <em>на очный приём</em>
+          </h1>
+        </div>
+        <p class="lead">
+          {
+            typograf(
+              'Выберите направление, услугу, врача и удобное окно. Если вы перешли со страницы услуги или специалиста, параметры уже подставлены.'
+            )
+          }
+        </p>
+      </div>
+
+      <p class="booking-prefill" data-booking-prefill-note hidden></p>
+
+      <!-- Step indicator -->
+      <nav class="booking-stepper" aria-label="Этапы записи">
+        <ol class="booking-stepper__list">
+          {
+            stepLabels.map((label, idx) => (
+              <li>
+                <button
+                  type="button"
+                  class:list={['stepper-btn', { 'is-current': idx === 0 }]}
+                  data-step-nav
+                  disabled={idx > 0}
+                >
+                  <span class="stepper-btn__num tabular">0{idx + 1}</span>
+                  <span class="stepper-btn__label">{label}</span>
+                </button>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+
+      <div class="booking-shell">
+        <form class="booking-form" data-booking-form novalidate>
+          <!-- Honeypot field -->
+          <div class="hp-trap" aria-hidden="true">
+            <label for="booking-hp-company">Компания</label>
+            <input
+              id="booking-hp-company"
+              type="text"
+              name="company_website"
+              tabindex="-1"
+              autocomplete="off"
+            />
+          </div>
+
+          <!-- STEP 1: DIRECTION -->
+          <fieldset class="booking-step" data-booking-step>
+            <legend class="heading-2 booking-step__title" tabindex="-1" data-step-heading>
+              1. Выберите направление клиники
+            </legend>
+            <div class="choice-grid choice-grid--two">
+              {
+                directions.map((dir) => (
+                  <label class="choice-card">
+                    <input type="radio" name="direction" value={dir.id} />
+                    <span class="choice-card__body">
+                      <span class="choice-card__title">{dir.data.title}</span>
+                      <span class="choice-card__desc">{typograf(dir.data.tagline)}</span>
+                    </span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+
+          <!-- STEP 2: SERVICE -->
+          <fieldset class="booking-step" data-booking-step>
+            <legend class="heading-2 booking-step__title" tabindex="-1" data-step-heading>
+              2. Выберите услугу или консультацию
+            </legend>
+            <div class="choice-grid">
+              {
+                services.map((srv) => {
+                  const price = getPrice(srv.data.priceId);
+                  return (
+                    <label
+                      class="choice-card choice-card--service"
+                      data-srv-option
+                      data-direction={srv.data.direction}
+                    >
+                      <input type="radio" name="service" value={srv.id} />
+                      <span class="choice-card__body">
+                        <span class="choice-card__top tabular">
+                          <span>{srv.data.codeLabel}</span>
+                          <span>
+                            {srv.data.duration} · {price.formatted}
+                          </span>
+                        </span>
+                        <span class="choice-card__title">{typograf(srv.data.title)}</span>
+                        <span class="choice-card__desc">{typograf(srv.data.summary)}</span>
+                      </span>
+                    </label>
+                  );
+                })
+              }
+            </div>
+          </fieldset>
+
+          <!-- STEP 3: DOCTOR -->
+          <fieldset class="booking-step" data-booking-step>
+            <legend class="heading-2 booking-step__title" tabindex="-1" data-step-heading>
+              3. Выберите специалиста
+            </legend>
+            <div class="choice-grid choice-grid--two">
+              <label class="choice-card" data-doc-option data-doc-id="any">
+                <input type="radio" name="doctor" value="any" checked />
+                <span class="choice-card__body">
+                  <span class="choice-card__title">Любой профильный специалист</span>
+                  <span class="choice-card__desc">
+                    Администратор предложит врача выбранного направления на ближайшее удобное окно
+                  </span>
+                </span>
+              </label>
+
+              {
+                doctors.map((doc) => (
+                  <label
+                    class="choice-card"
+                    data-doc-option
+                    data-doc-id={doc.id}
+                    data-direction={doc.data.direction}
+                    data-services={doc.data.serviceSlugs.join(',')}
+                  >
+                    <input type="radio" name="doctor" value={doc.id} />
+                    <span class="choice-card__body">
+                      <span class="choice-card__title">{doc.data.name}</span>
+                      <span class="choice-card__desc">{doc.data.role}</span>
+                      <span class="choice-card__note">{doc.data.scheduleNote}</span>
+                    </span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+
+          <!-- STEP 4: DATE & TIME -->
+          <fieldset class="booking-step" data-booking-step>
+            <legend class="heading-2 booking-step__title" tabindex="-1" data-step-heading>
+              4. Желаемые дата и время визита
+            </legend>
+
+            <div class="datetime-block">
+              <p class="field__label">Предпочтительный день:</p>
+              <div class="slots-grid" data-date-slots>
+                <label class="slot-chip">
+                  <input type="radio" name="date" value="Ближайший свободный день" checked />
+                  <span class="slot-chip__box">
+                    <span class="slot-chip__day">Ближайший день</span>
+                    <span class="slot-chip__wk">по графику</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div class="datetime-block">
+              <p class="field__label">Удобное время начала приёма:</p>
+              <div class="slots-grid slots-grid--times">
+                {
+                  timeSlots.map((slot, idx) => (
+                    <label class="slot-chip">
+                      <input type="radio" name="time" value={slot} checked={idx === 1} />
+                      <span class="slot-chip__box tabular">
+                        <span class="slot-chip__day">{slot}</span>
+                      </span>
+                    </label>
+                  ))
+                }
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- STEP 5: CONTACTS -->
+          <fieldset class="booking-step" data-booking-step>
+            <legend class="heading-2 booking-step__title" tabindex="-1" data-step-heading>
+              5. Ваши контактные данные
+            </legend>
+
+            <div class="contacts-fields">
+              <div class="field">
+                <label for="booking-name" class="field__label">Имя и отчество *</label>
+                <input
+                  id="booking-name"
+                  name="patient_name"
+                  type="text"
+                  class="field__input"
+                  placeholder="Например: Анна Сергеевна"
+                  autocomplete="name"
+                  required
+                  aria-describedby="err-patient-name"
+                />
+                <span id="err-patient-name" class="field__error" data-error-for="patient_name"
+                ></span>
+              </div>
+
+              <div class="field">
+                <label for="booking-phone" class="field__label">Контактный телефон *</label>
+                <input
+                  id="booking-phone"
+                  name="patient_phone"
+                  type="tel"
+                  class="field__input tabular"
+                  placeholder="+7 (900) 000-00-00"
+                  autocomplete="tel"
+                  required
+                  aria-describedby="err-patient-phone"
+                />
+                <span id="err-patient-phone" class="field__error" data-error-for="patient_phone"
+                ></span>
+              </div>
+
+              <div class="field">
+                <label for="booking-email" class="field__label">
+                  Электронная почта (по желанию)
+                </label>
+                <input
+                  id="booking-email"
+                  name="patient_email"
+                  type="email"
+                  class="field__input"
+                  placeholder="name@example.com"
+                  autocomplete="email"
+                  aria-describedby="err-patient-email"
+                />
+                <span id="err-patient-email" class="field__error" data-error-for="patient_email"
+                ></span>
+              </div>
+
+              <div class="field field--full">
+                <label for="booking-comment" class="field__label">
+                  Пожелания или комментарий к визиту (необязательно)
+                </label>
+                <textarea
+                  id="booking-comment"
+                  name="comment"
+                  class="field__textarea"
+                  placeholder="Удобный способ связи или уточнение по времени"></textarea>
+              </div>
+
+              <div class="field field--full">
+                <label class="consent-check">
+                  <input
+                    type="checkbox"
+                    name="consent"
+                    required
+                    aria-describedby="err-consent"
+                  />
+                  <span>
+                    Я соглашаюсь с условиями
+                    <a href={withBase('/politika-konfidencialnosti/')}>
+                      политики конфиденциальности
+                    </a>
+                  </span>
+                </label>
+                <span id="err-consent" class="field__error" data-error-for="consent"></span>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- STEP 6: SUMMARY PREVIEW -->
+          <fieldset class="booking-step" data-booking-step>
+            <legend class="heading-2 booking-step__title" tabindex="-1" data-step-heading>
+              6. Проверьте параметры визита
+            </legend>
+
+            <dl class="summary-sheet">
+              <div class="summary-sheet__row">
+                <dt>Направление</dt>
+                <dd data-summary-direction>—</dd>
+              </div>
+              <div class="summary-sheet__row">
+                <dt>Услуга и ориентир цены</dt>
+                <dd data-summary-service>—</dd>
+              </div>
+              <div class="summary-sheet__row">
+                <dt>Специалист</dt>
+                <dd data-summary-doctor>—</dd>
+              </div>
+              <div class="summary-sheet__row">
+                <dt>Дата и время</dt>
+                <dd class="tabular" data-summary-datetime>—</dd>
+              </div>
+              <div class="summary-sheet__row">
+                <dt>Контактные данные</dt>
+                <dd data-summary-contacts>—</dd>
+              </div>
+              <div class="summary-sheet__row">
+                <dt>Комментарий</dt>
+                <dd data-summary-comment>—</dd>
+              </div>
+            </dl>
+
+            <p class="medical-notice booking-contra">
+              {siteConfig.brand.contraindications}
+            </p>
+          </fieldset>
+
+          <p class="field__error booking-step-alert" role="alert" data-booking-step-alert></p>
+
+          <div class="booking-controls" data-booking-controls hidden>
+            <button type="button" class="btn btn--outline" data-booking-prev hidden>
+              ← Назад
+            </button>
+            <div class="booking-controls__right">
+              <button type="button" class="btn btn--primary" data-booking-next>
+                Продолжить →
+              </button>
+              <button
+                type="submit"
+                class="btn btn--primary"
+                data-booking-submit
+                hidden
+              >
+                {siteConfig.formEndpoint ? 'Отправить запрос на запись' : 'Сформировать сводку записи'}
+              </button>
+            </div>
+          </div>
+
+          <!-- No-JS fallback note -->
+          <noscript>
+            <div class="nojs-booking-box">
+              <p>
+                В вашем браузере отключён JavaScript. Вы можете согласовать выбранную услугу и время
+                визита напрямую по телефону клиники:
+                <a href={siteConfig.contacts.phoneHref}>{siteConfig.contacts.phoneFormatted}</a>
+                ({siteConfig.hours.display}).
+              </p>
+            </div>
+          </noscript>
+        </form>
+
+        <!-- FINAL HONEST RESULT / SUMMARY SHEET -->
+        <div class="booking-final" data-booking-final hidden>
+          <p class="eyebrow">Лист записи AURA MED</p>
+          <h2 class="heading-2 booking-final__title" tabindex="-1" data-final-title>
+            Сводка вашей записи сформирована
+          </h2>
+          <p class="lead booking-final__note" data-final-note></p>
+
+          <dl class="summary-sheet booking-final__sheet">
+            <div class="summary-sheet__row">
+              <dt>Направление</dt>
+              <dd data-summary-direction>—</dd>
+            </div>
+            <div class="summary-sheet__row">
+              <dt>Услуга</dt>
+              <dd data-summary-service>—</dd>
+            </div>
+            <div class="summary-sheet__row">
+              <dt>Специалист</dt>
+              <dd data-summary-doctor>—</dd>
+            </div>
+            <div class="summary-sheet__row">
+              <dt>Дата и время</dt>
+              <dd class="tabular" data-summary-datetime>—</dd>
+            </div>
+            <div class="summary-sheet__row">
+              <dt>Контакты</dt>
+              <dd data-summary-contacts>—</dd>
+            </div>
+            <div class="summary-sheet__row">
+              <dt>Комментарий</dt>
+              <dd data-summary-comment>—</dd>
+            </div>
+          </dl>
+
+          <div class="booking-final__actions">
+            <a href={siteConfig.contacts.phoneHref} class="btn btn--primary tabular">
+              Позвонить:&nbsp;{siteConfig.contacts.phoneFormatted}
+            </a>
+            <button type="button" class="btn btn--outline" data-final-copy>
+              Скопировать детали записи
+            </button>
+            <button type="button" class="booking-final__edit" data-final-edit>
+              Изменить параметры
+            </button>
+          </div>
+
+          <p class="booking-final__copy-status" aria-live="polite" data-final-copy-status></p>
+        </div>
+      </div>
+
+      <script
+        is:inline
+        type="application/json"
+        data-booking-payload
+        set:html={JSON.stringify(payload)}
+      />
+    </div>
+
+    <script src="../../scripts/booking.ts"></script>
+  </section>
+</BaseLayout>
+
+<style>
+  .booking-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2rem;
+    align-items: end;
+    margin-bottom: 2rem;
+  }
+
+  .booking-prefill {
+    margin: 0 0 1.5rem;
+    padding: 0.85rem 1.15rem;
+    border-radius: 14px;
+    background-color: var(--bg-sage-soft);
+    border: 1px solid var(--hairline-strong);
+    font-size: 0.9rem;
+    color: var(--ink);
+  }
+
+  .booking-prefill[hidden],
+  .booking-controls[hidden],
+  .booking-controls button[hidden],
+  .booking-final[hidden],
+  .booking-form[hidden],
+  .choice-card[hidden] {
+    display: none;
+  }
+
+  /* Stepper */
+  .booking-stepper {
+    margin-bottom: 1.75rem;
+    overflow-x: auto;
+    padding-bottom: 0.35rem;
+  }
+
+  .booking-stepper__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    gap: 0.5rem;
+    min-width: max-content;
+  }
+
+  .stepper-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 0.95rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--hairline-strong);
+    background-color: var(--bg-surface);
+    font-size: 0.84rem;
+    color: var(--ink-muted);
+    cursor: pointer;
+  }
+
+  .stepper-btn:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  .stepper-btn.is-current {
+    background-color: var(--teal);
+    border-color: var(--teal);
+    color: var(--bg-surface);
+  }
+
+  .stepper-btn.is-done {
+    border-color: var(--teal);
+    color: var(--teal);
+  }
+
+  .stepper-btn__num {
+    font-size: 0.75rem;
+    opacity: 0.85;
+  }
+
+  /* Shell */
+  .booking-shell {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--hairline-strong);
+    border-radius: var(--radius-frame);
+    padding: clamp(1.35rem, 3.5vw, 2.75rem);
+  }
+
+  .booking-step {
+    border: 0;
+    padding: 0;
+    margin: 0 0 2.5rem;
+  }
+
+  .booking-page.is-wizard .booking-step {
+    margin-bottom: 0;
+  }
+
+  .booking-page.is-wizard .booking-step[hidden] {
+    display: none;
+  }
+
+  .booking-page.is-wizard .booking-step.is-active-step {
+    animation: stepFadeIn 340ms var(--ease-out);
+  }
+
+  @keyframes stepFadeIn {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 10px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .booking-step__title {
+    margin-bottom: 1.5rem;
+    outline: none;
+  }
+
+  .choice-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
+
+  .choice-grid--two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .choice-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    padding: 1.15rem 1.25rem;
+    border-radius: 18px;
+    border: 1px solid var(--hairline-strong);
+    background-color: var(--bg-canvas);
+    cursor: pointer;
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .choice-card:hover {
+    border-color: var(--teal);
+  }
+
+  .choice-card:has(input:checked) {
+    border-color: var(--teal);
+    background-color: var(--bg-sage-soft);
+  }
+
+  .choice-card input {
+    margin-top: 0.28rem;
+    accent-color: var(--teal);
+    flex-shrink: 0;
+  }
+
+  .choice-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    width: 100%;
+  }
+
+  .choice-card__top {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.78rem;
+    color: var(--teal);
+    font-weight: 500;
+  }
+
+  .choice-card__title {
+    font-family: var(--font-display);
+    font-size: 1.38rem;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+
+  .choice-card__desc {
+    font-size: 0.88rem;
+    color: var(--ink-secondary);
+    line-height: 1.48;
+  }
+
+  .choice-card__note {
+    font-size: 0.79rem;
+    color: var(--ink-muted);
+  }
+
+  /* Date & time slots */
+  .datetime-block {
+    margin-bottom: 1.65rem;
+  }
+
+  .slots-grid {
+    margin-top: 0.65rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 0.6rem;
+  }
+
+  .slots-grid--times {
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  }
+
+  .slot-chip {
+    cursor: pointer;
+  }
+
+  .slot-chip input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+
+  .slot-chip__box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem 0.6rem;
+    border-radius: 14px;
+    border: 1px solid var(--hairline-strong);
+    background-color: var(--bg-canvas);
+    text-align: center;
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .slot-chip input:focus-visible + .slot-chip__box {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .slot-chip input:checked + .slot-chip__box {
+    background-color: var(--teal);
+    border-color: var(--teal);
+    color: var(--bg-surface);
+  }
+
+  .slot-chip__day {
+    font-weight: 500;
+    font-size: 0.92rem;
+  }
+
+  .slot-chip__wk {
+    font-size: 0.76rem;
+    opacity: 0.78;
+  }
+
+  /* Contacts */
+  .contacts-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.15rem;
+  }
+
+  .field--full {
+    grid-column: 1 / -1;
+  }
+
+  .consent-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    font-size: 0.9rem;
+    color: var(--ink-secondary);
+    cursor: pointer;
+  }
+
+  .consent-check input {
+    margin-top: 0.25rem;
+    accent-color: var(--teal);
+  }
+
+  /* Summary sheet */
+  .summary-sheet {
+    margin: 0;
+    border-top: 1px solid var(--hairline-strong);
+  }
+
+  .summary-sheet__row {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: 0.95rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .summary-sheet__row dt {
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+  }
+
+  .summary-sheet__row dd {
+    margin: 0;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .booking-contra {
+    margin-top: 1.35rem;
+  }
+
+  .booking-step-alert {
+    margin-top: 1rem;
+  }
+
+  .booking-controls {
+    margin-top: 1.75rem;
+    padding-top: 1.35rem;
+    border-top: 1px solid var(--hairline);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .booking-controls__right {
+    margin-left: auto;
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .nojs-booking-box {
+    margin-top: 1.5rem;
+    padding: 1.15rem;
+    border-radius: 16px;
+    background-color: var(--bg-sage-soft);
+    border: 1px solid var(--hairline-strong);
+  }
+
+  /* Final summary sheet */
+  .booking-final__title {
+    margin-bottom: 0.75rem;
+    outline: none;
+  }
+
+  .booking-final__note {
+    margin-bottom: 1.75rem;
+  }
+
+  .booking-final__sheet {
+    margin-bottom: 1.85rem;
+  }
+
+  .booking-final__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  .booking-final__edit {
+    background: none;
+    border: 0;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.88rem;
+    color: var(--ink-muted);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .booking-final__copy-status {
+    margin: 0.9rem 0 0;
+    font-size: 0.88rem;
+    color: var(--teal);
+    font-weight: 500;
+  }
+
+  @media (max-width: 860px) {
+    .booking-head,
+    .choice-grid--two,
+    .contacts-fields {
+      grid-template-columns: 1fr;
+    }
+
+    .summary-sheet__row {
+      grid-template-columns: 1fr;
+      gap: 0.2rem;
+    }
+  }
+</style>

@@ -1,0 +1,755 @@
+---
+import { siteConfig, withBase } from '../config/site';
+import { bookingUrl, categoryUrl, getSiteData, serviceUrl } from '../utils/data';
+
+const { directions, categories, services, headerNav } = await getSiteData();
+const pathname = Astro.url.pathname;
+
+function isActive(href: string): boolean {
+  const target = withBase(href);
+  if (href === '/') return pathname === target;
+  return pathname.startsWith(target);
+}
+---
+
+<header class="site-header" id="site-header" data-header>
+  <div class="container site-header__bar">
+    <a href={withBase('/')} class="site-header__brand" aria-label="AURA MED — на главную">
+      <span class="site-header__mark" aria-hidden="true"></span>
+      <span class="site-header__wordmark">{siteConfig.brand.name}</span>
+    </a>
+
+    <nav class="site-header__nav" aria-label="Основное меню">
+      <ul class="site-header__list">
+        {
+          headerNav.map((item) => {
+            if (item.href === '/uslugi/') {
+              return (
+                <li class="site-header__item site-header__item--mega" data-mega-root>
+                  <div class="site-header__split-trigger">
+                    <a
+                      href={withBase(item.href)}
+                      class:list={['site-header__link', { 'is-active': isActive(item.href) }]}
+                    >
+                      {item.label}
+                    </a>
+                    <button
+                      type="button"
+                      class="site-header__mega-toggle"
+                      aria-expanded="false"
+                      aria-controls="services-mega-menu"
+                      aria-label="Открыть разделы услуг"
+                      data-mega-toggle
+                    >
+                      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                        <path
+                          d="M2.5 4.5L6 8L9.5 4.5"
+                          stroke="currentColor"
+                          stroke-width="1.3"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <div class="mega-menu" id="services-mega-menu" data-mega-panel hidden>
+                    <div class="mega-menu__inner">
+                      <div class="mega-menu__columns">
+                        {directions.map((dir) => {
+                          const dirCategories = categories.filter(
+                            (c) => c.data.direction === dir.id
+                          );
+                          const dirFeatured = services
+                            .filter((s) => s.data.direction === dir.id)
+                            .slice(0, 3);
+                          return (
+                            <div class="mega-menu__col">
+                              <p class="mega-menu__eyebrow">{dir.data.shortTitle}</p>
+                              <ul class="mega-menu__cats">
+                                {dirCategories.map((cat) => (
+                                  <li>
+                                    <a href={categoryUrl(cat.id)} class="mega-menu__cat-link">
+                                      <span class="mega-menu__cat-title">{cat.data.title}</span>
+                                      <span class="mega-menu__cat-desc">{cat.data.summary}</span>
+                                    </a>
+                                  </li>
+                                ))}
+                              </ul>
+                              <div class="mega-menu__services">
+                                <span class="mega-menu__sublabel">Частые обращения:</span>
+                                <ul>
+                                  {dirFeatured.map((srv) => (
+                                    <li>
+                                      <a href={serviceUrl(srv.data.category, srv.id)}>
+                                        {srv.data.title}
+                                      </a>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      <div class="mega-menu__aside">
+                        <p class="mega-menu__aside-title">Не уверены, с чего начать?</p>
+                        <p class="mega-menu__aside-text">
+                          Пройдите короткий подбор категории из трёх вопросов или откройте полный
+                          каталог направлений и цен.
+                        </p>
+                        <div class="mega-menu__aside-links">
+                          <a href={withBase('/uslugi/')} class="btn btn--primary btn--sm">
+                            Все услуги клиники
+                          </a>
+                          <a href={withBase('/ceny/')} class="btn btn--outline btn--sm">
+                            Прайс-лист
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </li>
+              );
+            }
+
+            return (
+              <li class="site-header__item">
+                <a
+                  href={withBase(item.href)}
+                  class:list={['site-header__link', { 'is-active': isActive(item.href) }]}
+                >
+                  {item.label}
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </nav>
+
+    <div class="site-header__actions">
+      <a
+        href={withBase('/poisk/')}
+        class="site-header__search-btn"
+        aria-label="Поиск по сайту"
+        data-search-open
+      >
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <circle cx="8.75" cy="8.75" r="5.75" stroke="currentColor" stroke-width="1.5" />
+          <path
+            d="M13.2 13.2L17 17"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+          />
+        </svg>
+        <span class="site-header__search-label">Поиск</span>
+      </a>
+
+      <a href={siteConfig.contacts.phoneHref} class="site-header__phone tabular">
+        {siteConfig.contacts.phoneFormatted}
+      </a>
+
+      <a href={bookingUrl()} class="btn btn--primary btn--sm site-header__cta" data-header-booking>
+        Записаться
+      </a>
+
+      <button
+        type="button"
+        class="site-header__burger"
+        aria-expanded="false"
+        aria-controls="mobile-menu-drawer"
+        aria-label="Открыть меню навигации"
+        data-mobile-toggle
+      >
+        <span class="site-header__burger-lines" aria-hidden="true">
+          <span></span>
+          <span></span>
+        </span>
+        <span class="site-header__burger-label">Меню</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Full-screen mobile navigation -->
+  <div class="mobile-drawer" id="mobile-menu-drawer" data-mobile-drawer hidden>
+    <div class="container mobile-drawer__inner">
+      <div class="mobile-drawer__top">
+        <span class="eyebrow">Навигация</span>
+        <a href={withBase('/poisk/')} class="mobile-drawer__search-link" data-search-open>
+          Поиск по услугам, врачам и статьям
+        </a>
+      </div>
+
+      <nav class="mobile-drawer__nav" aria-label="Мобильное меню">
+        <ul class="mobile-drawer__list">
+          {
+            headerNav.map((item, index) => (
+              <li class="mobile-drawer__item">
+                <a href={withBase(item.href)} class="mobile-drawer__link">
+                  <span class="mobile-drawer__idx tabular">0{index + 1}</span>
+                  <span class="mobile-drawer__title">{item.label}</span>
+                </a>
+              </li>
+            ))
+          }
+          <li class="mobile-drawer__item">
+            <a href={withBase('/faq/')} class="mobile-drawer__link">
+              <span class="mobile-drawer__idx tabular">0{headerNav.length + 1}</span>
+              <span class="mobile-drawer__title">Частые вопросы</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="mobile-drawer__categories">
+        <p class="mobile-drawer__subhead">Категории услуг</p>
+        <div class="mobile-drawer__pills">
+          {
+            categories.map((cat) => (
+              <a href={categoryUrl(cat.id)} class="mobile-drawer__pill">
+                {cat.data.shortTitle}
+              </a>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="mobile-drawer__footer">
+        <div>
+          <a href={siteConfig.contacts.phoneHref} class="mobile-drawer__phone tabular">
+            {siteConfig.contacts.phoneFormatted}
+          </a>
+          <p class="mobile-drawer__meta">
+            {siteConfig.contacts.addressShort} · {siteConfig.hours.display}
+          </p>
+        </div>
+        <a href={bookingUrl()} class="btn btn--primary" data-header-booking>
+          Записаться на приём
+        </a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 95;
+    height: var(--header-height);
+    background-color: rgba(247, 243, 238, 0.86);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--hairline);
+    transition:
+      height var(--dur-fast) var(--ease-out),
+      background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .site-header.is-scrolled {
+    height: 66px;
+    background-color: rgba(255, 253, 250, 0.95);
+  }
+
+  .site-header__bar {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .site-header__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+
+  .site-header__mark {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid rgba(15, 76, 74, 0.35);
+    background:
+      radial-gradient(circle at 30% 30%, var(--aura-peach) 0%, transparent 68%),
+      radial-gradient(circle at 72% 72%, var(--aura-mint) 0%, transparent 72%);
+  }
+
+  .site-header__wordmark {
+    font-family: var(--font-display);
+    font-size: 1.38rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--ink);
+  }
+
+  .site-header__nav {
+    display: flex;
+    align-items: center;
+  }
+
+  .site-header__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    gap: clamp(0.65rem, 1.35vw, 1.45rem);
+  }
+
+  .site-header__item {
+    position: relative;
+  }
+
+  .site-header__split-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+  }
+
+  .site-header__link {
+    font-size: 0.91rem;
+    font-weight: 450;
+    text-decoration: none;
+    color: var(--ink-secondary);
+    padding-block: 0.35rem;
+    position: relative;
+    white-space: nowrap;
+  }
+
+  .site-header__link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background-color: var(--teal);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  .site-header__link:hover,
+  .site-header__link.is-active {
+    color: var(--ink);
+  }
+
+  .site-header__link:hover::after,
+  .site-header__link.is-active::after {
+    transform: scaleX(1);
+  }
+
+  .site-header__mega-toggle {
+    background: none;
+    border: 0;
+    padding: 0.3rem;
+    cursor: pointer;
+    color: var(--ink-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  .site-header__mega-toggle[aria-expanded='true'] {
+    transform: rotate(180deg);
+    color: var(--teal);
+  }
+
+  /* Mega menu */
+  .mega-menu {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: var(--header-height);
+    background-color: var(--bg-surface);
+    border-bottom: 1px solid var(--hairline-strong);
+    box-shadow: 0 28px 60px rgba(20, 32, 31, 0.09);
+    padding-block: 2rem;
+    z-index: 94;
+    animation: megaFadeIn 260ms var(--ease-out);
+  }
+
+  .site-header.is-scrolled .mega-menu {
+    top: 66px;
+  }
+
+  .mega-menu[hidden] {
+    display: none;
+  }
+
+  @keyframes megaFadeIn {
+    from {
+      opacity: 0;
+      transform: translate3d(0, -8px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .mega-menu__inner {
+    max-width: calc(var(--container-max) + var(--gutter) * 2);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+    display: grid;
+    grid-template-columns: minmax(0, 2.3fr) minmax(260px, 1fr);
+    gap: 2.5rem;
+  }
+
+  .mega-menu__columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+  }
+
+  .mega-menu__eyebrow {
+    margin: 0 0 0.85rem;
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--teal);
+  }
+
+  .mega-menu__cats {
+    list-style: none;
+    margin: 0 0 1.15rem;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .mega-menu__cat-link {
+    display: block;
+    padding: 0.75rem 0.9rem;
+    border-radius: 14px;
+    border: 1px solid var(--hairline);
+    text-decoration: none;
+    background-color: var(--bg-canvas);
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      transform var(--dur-fast) var(--ease-out);
+  }
+
+  .mega-menu__cat-link:hover {
+    border-color: var(--teal);
+    transform: translate3d(2px, 0, 0);
+  }
+
+  .mega-menu__cat-title {
+    display: block;
+    font-weight: 500;
+    font-size: 0.94rem;
+    color: var(--ink);
+    margin-bottom: 0.2rem;
+  }
+
+  .mega-menu__cat-desc {
+    display: block;
+    font-size: 0.81rem;
+    line-height: 1.4;
+    color: var(--ink-muted);
+  }
+
+  .mega-menu__services {
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .mega-menu__sublabel {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    margin-bottom: 0.45rem;
+  }
+
+  .mega-menu__services ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .mega-menu__services a {
+    font-size: 0.86rem;
+    text-decoration: none;
+    color: var(--ink-secondary);
+  }
+
+  .mega-menu__services a:hover {
+    color: var(--teal);
+    text-decoration: underline;
+  }
+
+  .mega-menu__aside {
+    padding: 1.5rem;
+    border-radius: 22px;
+    background:
+      radial-gradient(circle at 80% 20%, rgba(246, 201, 176, 0.45) 0%, transparent 65%),
+      var(--bg-sage-soft);
+    border: 1px solid var(--hairline);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .mega-menu__aside-title {
+    font-family: var(--font-display);
+    font-size: 1.55rem;
+    line-height: 1.12;
+    margin: 0;
+    color: var(--ink);
+  }
+
+  .mega-menu__aside-text {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--ink-secondary);
+  }
+
+  .mega-menu__aside-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  /* Actions */
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    flex-shrink: 0;
+  }
+
+  .site-header__search-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    padding: 0.5rem 0.8rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--hairline);
+    text-decoration: none;
+    font-size: 0.85rem;
+    color: var(--ink-secondary);
+    background-color: rgba(255, 253, 250, 0.7);
+  }
+
+  .site-header__search-btn:hover {
+    border-color: var(--teal);
+    color: var(--teal);
+  }
+
+  .site-header__phone {
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-decoration: none;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .site-header__burger {
+    display: none;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 0.85rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--hairline-strong);
+    background: var(--bg-surface);
+    color: var(--ink);
+    font-size: 0.86rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .site-header__burger-lines {
+    width: 16px;
+    height: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .site-header__burger-lines span {
+    display: block;
+    width: 100%;
+    height: 1.5px;
+    background-color: currentColor;
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  .site-header__burger[aria-expanded='true'] .site-header__burger-lines span:first-child {
+    transform: translateY(4px) rotate(45deg);
+  }
+
+  .site-header__burger[aria-expanded='true'] .site-header__burger-lines span:last-child {
+    transform: translateY(-4.5px) rotate(-45deg);
+  }
+
+  /* Mobile full-screen drawer */
+  .mobile-drawer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: var(--header-height);
+    bottom: 0;
+    height: calc(100dvh - var(--header-height));
+    background-color: var(--bg-canvas);
+    z-index: 98;
+    overflow-y: auto;
+    padding-block: 1.5rem 6.5rem;
+  }
+
+  .site-header.is-scrolled .mobile-drawer {
+    top: 66px;
+    height: calc(100dvh - 66px);
+  }
+
+  .mobile-drawer[hidden] {
+    display: none;
+  }
+
+  .mobile-drawer__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+
+  .mobile-drawer__top {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .mobile-drawer__search-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.85rem 1.05rem;
+    border-radius: 14px;
+    border: 1px solid var(--hairline-strong);
+    background-color: var(--bg-surface);
+    font-size: 0.92rem;
+    color: var(--ink-secondary);
+    text-decoration: none;
+  }
+
+  .mobile-drawer__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .mobile-drawer__item {
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .mobile-drawer__link {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding-block: 0.85rem;
+    text-decoration: none;
+  }
+
+  .mobile-drawer__idx {
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+  }
+
+  .mobile-drawer__title {
+    font-family: var(--font-display);
+    font-size: 1.85rem;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+
+  .mobile-drawer__subhead {
+    margin: 0 0 0.65rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .mobile-drawer__pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .mobile-drawer__pill {
+    padding: 0.5rem 0.9rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--hairline);
+    font-size: 0.85rem;
+    text-decoration: none;
+  }
+
+  .mobile-drawer__footer {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--hairline);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .mobile-drawer__phone {
+    font-family: var(--font-display);
+    font-size: 1.65rem;
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .mobile-drawer__meta {
+    margin: 0.25rem 0 0;
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+  }
+
+  @media (max-width: 1240px) {
+    .site-header__phone {
+      display: none;
+    }
+
+    .site-header__search-label {
+      display: none;
+    }
+
+    .site-header__search-btn {
+      padding: 0.52rem;
+    }
+  }
+
+  @media (max-width: 1020px) {
+    .site-header__nav,
+    .site-header__cta {
+      display: none;
+    }
+
+    .site-header__burger {
+      display: inline-flex;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .site-header__wordmark {
+      font-size: 1.18rem;
+      letter-spacing: 0.1em;
+    }
+  }
+</style>

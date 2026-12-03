@@ -1,0 +1,412 @@
+---
+import AuraVisual from '../../components/AuraVisual.astro';
+import BookingBand from '../../components/BookingBand.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { siteConfig, withBase } from '../../config/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  articleUrl,
+  bookingUrl,
+  getSiteData,
+  serviceUrl,
+} from '../../utils/data';
+import { formatDateRu, typograf } from '../../utils/format';
+
+export async function getStaticPaths() {
+  const { doctors } = await getSiteData();
+  return doctors.map((doc) => ({
+    params: { slug: doc.id },
+    props: { doctor: doc },
+  }));
+}
+
+const { doctor } = Astro.props;
+const { directions, services, articles, getPrice } = await getSiteData();
+
+const direction = directions.find((d) => d.id === doctor.data.direction);
+const relatedServices = services.filter((s) => doctor.data.serviceSlugs.includes(s.id));
+const authoredArticles = articles.filter((a) => a.data.authorSlug === doctor.id);
+---
+
+<BaseLayout
+  title={doctor.data.name}
+  description={doctor.data.bio}
+  pageDirection={doctor.data.direction}
+  pageDoctor={doctor.id}
+>
+  <section class="section doc-profile-hero" aria-labelledby="doctor-name-heading">
+    <div class="aura-halo doc-profile-hero__halo" aria-hidden="true"></div>
+    <div class="container">
+      <Breadcrumbs
+        items={[
+          { label: 'Врачи', href: '/vrachi/' },
+          { label: doctor.data.name },
+        ]}
+      />
+
+      <div class="doc-profile-hero__grid">
+        <div class="doc-profile-hero__media">
+          <AuraVisual
+            photoKey={doctor.data.photoKey}
+            auraPreset={doctor.data.auraPreset}
+            monogram={doctor.data.initials}
+            caption={doctor.data.shortName}
+            aspect="landscape"
+            sizes="(max-width: 768px) 92vw, 440px"
+            priority={true}
+            transitionName={`doctor-media-${doctor.id}`}
+          />
+        </div>
+
+        <div class="doc-profile-hero__copy">
+          <p class="eyebrow">{direction?.data.title}</p>
+          <h1 id="doctor-name-heading" class="heading-1 doc-profile-hero__name">
+            {doctor.data.name}
+          </h1>
+          <p class="doc-profile-hero__role">{doctor.data.role}</p>
+          <p class="lead doc-profile-hero__bio">{typograf(doctor.data.bio)}</p>
+
+          <ul class="doc-profile-hero__tags" aria-label="Ключевые направления работы">
+            {doctor.data.specialties.map((sp) => <li>{sp}</li>)}
+          </ul>
+
+          <div class="doc-profile-hero__schedule">
+            <span class="doc-profile-hero__schedule-label">График приёма:</span>
+            <span>{doctor.data.scheduleNote}</span>
+          </div>
+
+          <div class="doc-profile-hero__actions">
+            <a
+              href={bookingUrl({ direction: doctor.data.direction, doctor: doctor.id })}
+              class="btn btn--primary"
+            >
+              Записаться к специалисту
+            </a>
+            <a href={withBase('/vrachi/')} class="btn btn--outline">
+              Все врачи клиники
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- APPROACH & CLINICAL FOCUS -->
+  <section class="section section--surface" aria-labelledby="doc-approach-heading">
+    <div class="container doc-focus-grid">
+      <div data-reveal>
+        <p class="eyebrow">Принципы работы</p>
+        <h2 id="doc-approach-heading" class="heading-2 doc-focus-title">
+          Подход к <em>очной консультации</em>
+        </h2>
+        <p class="lead">{typograf(doctor.data.approach)}</p>
+      </div>
+
+      <div class="doc-focus-box" data-reveal>
+        <h3 class="heading-3 doc-focus-box__title">С какими задачами обращаются на приём</h3>
+        <ul class="doc-focus-list">
+          {doctor.data.consultationFocus.map((item) => <li>{typograf(item)}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- RELATED SERVICES -->
+  <section class="section" aria-labelledby="doc-services-heading">
+    <div class="container">
+      <div class="doc-services__head" data-reveal>
+        <div>
+          <p class="eyebrow">Профильные услуги</p>
+          <h2 id="doc-services-heading" class="heading-2">
+            Консультации и процедуры <em>специалиста</em>
+          </h2>
+        </div>
+        <p class="medical-notice">{siteConfig.brand.contraindications}</p>
+      </div>
+
+      <div class="doc-services__list">
+        {
+          relatedServices.map((srv) => {
+            const price = getPrice(srv.data.priceId);
+            const href = serviceUrl(srv.data.category, srv.id);
+            return (
+              <article class="doc-srv-row" data-reveal>
+                <div>
+                  <span class="doc-srv-row__code tabular">
+                    {srv.data.codeLabel} · {srv.data.duration}
+                  </span>
+                  <h3 class="heading-3 doc-srv-row__title">
+                    <a href={href}>{typograf(srv.data.title)}</a>
+                  </h3>
+                  <p class="doc-srv-row__summary">{typograf(srv.data.summary)}</p>
+                </div>
+
+                <div class="doc-srv-row__right">
+                  <span class="doc-srv-row__price tabular">{price.formatted}</span>
+                  <a
+                    href={bookingUrl({
+                      direction: doctor.data.direction,
+                      service: srv.id,
+                      doctor: doctor.id,
+                    })}
+                    class="btn btn--outline btn--sm"
+                  >
+                    Выбрать время
+                  </a>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  {
+    authoredArticles.length > 0 && (
+      <section class="section section--sage" aria-labelledby="doc-articles-heading">
+        <div class="container">
+          <p class="eyebrow">Публикации в журнале</p>
+          <h2 id="doc-articles-heading" class="heading-2 doc-articles__heading">
+            Материалы <em>автора</em>
+          </h2>
+          <div class="doc-articles__grid">
+            {authoredArticles.map((art) => (
+              <article class="doc-article-card">
+                <span class="doc-article-card__meta tabular">
+                  {art.data.category} · {formatDateRu(art.data.publishedAt)}
+                </span>
+                <h3 class="heading-3">
+                  <a href={articleUrl(art.id)}>{typograf(art.data.title)}</a>
+                </h3>
+                <p>{typograf(art.data.excerpt)}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <BookingBand direction={doctor.data.direction} doctor={doctor.id} />
+</BaseLayout>
+
+<style>
+  .doc-profile-hero {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .doc-profile-hero__halo {
+    left: 2%;
+    top: 12%;
+    width: 460px;
+    height: 440px;
+    opacity: 0.56;
+  }
+
+  .doc-profile-hero__grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(260px, 440px) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4.25rem);
+    align-items: center;
+  }
+
+  .doc-profile-hero__media {
+    max-width: 440px;
+  }
+
+  .doc-profile-hero__name {
+    margin-bottom: 0.55rem;
+  }
+
+  .doc-profile-hero__role {
+    margin: 0 0 1.25rem;
+    font-size: 1.05rem;
+    color: var(--teal);
+    font-weight: 500;
+  }
+
+  .doc-profile-hero__bio {
+    margin-bottom: 1.4rem;
+  }
+
+  .doc-profile-hero__tags {
+    list-style: none;
+    margin: 0 0 1.4rem;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .doc-profile-hero__tags li {
+    padding: 0.38rem 0.85rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--hairline-strong);
+    font-size: 0.83rem;
+  }
+
+  .doc-profile-hero__schedule {
+    padding-block: 1rem;
+    border-block: 1px solid var(--hairline);
+    margin-bottom: 1.6rem;
+    font-size: 0.92rem;
+    color: var(--ink-secondary);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .doc-profile-hero__schedule-label {
+    color: var(--ink-muted);
+  }
+
+  .doc-profile-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  /* Focus grid */
+  .doc-focus-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+
+  .doc-focus-title {
+    margin-bottom: 1.15rem;
+  }
+
+  .doc-focus-box {
+    padding: clamp(1.4rem, 3vw, 2.1rem);
+    border-radius: var(--radius-frame);
+    background-color: var(--bg-canvas);
+    border: 1px solid var(--hairline);
+  }
+
+  .doc-focus-box__title {
+    margin-bottom: 1rem;
+  }
+
+  .doc-focus-list {
+    margin: 0;
+    padding-left: 1.2rem;
+    color: var(--ink-secondary);
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  /* Services */
+  .doc-services__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .doc-services__list {
+    border-top: 1px solid var(--hairline-strong);
+  }
+
+  .doc-srv-row {
+    padding-block: 1.5rem;
+    border-bottom: 1px solid var(--hairline);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1.5rem;
+    align-items: center;
+  }
+
+  .doc-srv-row__code {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    margin-bottom: 0.3rem;
+  }
+
+  .doc-srv-row__title {
+    margin-bottom: 0.4rem;
+  }
+
+  .doc-srv-row__title a {
+    text-decoration: none;
+  }
+
+  .doc-srv-row__summary {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--ink-secondary);
+    max-width: 62ch;
+  }
+
+  .doc-srv-row__right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.55rem;
+  }
+
+  .doc-srv-row__price {
+    font-family: var(--font-display);
+    font-size: 1.55rem;
+    font-weight: 600;
+  }
+
+  /* Articles */
+  .doc-articles__heading {
+    margin-bottom: 1.75rem;
+  }
+
+  .doc-articles__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 440px));
+    gap: 1.5rem;
+  }
+
+  .doc-article-card {
+    padding: 1.5rem;
+    border-radius: var(--radius-card);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--hairline);
+  }
+
+  .doc-article-card__meta {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    margin-bottom: 0.45rem;
+  }
+
+  .doc-article-card h3 a {
+    text-decoration: none;
+  }
+
+  .doc-article-card p {
+    margin: 0.6rem 0 0;
+    font-size: 0.91rem;
+    color: var(--ink-secondary);
+  }
+
+  @media (max-width: 920px) {
+    .doc-profile-hero__grid,
+    .doc-focus-grid,
+    .doc-srv-row {
+      grid-template-columns: 1fr;
+    }
+
+    .doc-srv-row__right {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+</style>

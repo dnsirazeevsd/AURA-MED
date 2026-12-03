@@ -1,0 +1,1107 @@
+---
+import { getImage } from 'astro:assets';
+import AuraVisual from '../components/AuraVisual.astro';
+import BookingBand from '../components/BookingBand.astro';
+import CategoryQuiz from '../components/CategoryQuiz.astro';
+import ClinicPhoto from '../components/ClinicPhoto.astro';
+import ReviewsSection from '../components/ReviewsSection.astro';
+import { siteConfig, withBase } from '../config/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  articleUrl,
+  bookingUrl,
+  categoryUrl,
+  doctorUrl,
+  getSiteData,
+  serviceUrl,
+} from '../utils/data';
+import { formatDateRu, typograf } from '../utils/format';
+import { PHOTO_REGISTRY } from '../utils/photos';
+
+const {
+  directions,
+  categories,
+  services,
+  doctors,
+  promos,
+  articles,
+  reviews,
+  getPrice,
+} = await getSiteData();
+
+const heroPreload = await getImage({
+  src: PHOTO_REGISTRY['clinic-reception'].image,
+  width: 1440,
+  format: 'webp',
+});
+
+const featuredServices = services.filter((s) => s.data.featured);
+const portraitDoctors = doctors.filter((d) => Boolean(d.data.photoKey));
+const monogramDoctors = doctors.filter((d) => !d.data.photoKey && d.data.featured);
+const certificatePromo = promos.find((p) => p.id === 'sertifikat-zaboty') ?? promos[0];
+const otherPromos = promos.filter((p) => p.id !== certificatePromo.id);
+
+const [leadArticle, ...sideArticles] = articles.slice(0, 3);
+const doctorMap = new Map(doctors.map((d) => [d.id, d.data]));
+---
+
+<BaseLayout preloadImageHref={heroPreload.src}>
+  <!-- 1. ARCHITECTURAL HERO -->
+  <section class="hero" data-hero-aura-stage aria-labelledby="home-hero-heading">
+    <div class="hero__halo-wrap" data-hero-aura-follow aria-hidden="true">
+      <div class="aura-halo hero__halo"></div>
+    </div>
+
+    <div class="container hero__grid">
+      <div class="hero__copy">
+        <p class="eyebrow">{siteConfig.contacts.city} · Частная клиника</p>
+
+        <h1 id="home-hero-heading" class="heading-hero hero__title">
+          <span class="hero-mask-line" style="--line-delay: 0ms;">
+            <span class="hero-mask-line__inner">Спокойная</span>
+          </span>
+          <span class="hero-mask-line" style="--line-delay: 90ms;">
+            <span class="hero-mask-line__inner">медицина света</span>
+          </span>
+          <span class="hero-mask-line" style="--line-delay: 180ms;">
+            <span class="hero-mask-line__inner"><em>и внимания</em></span>
+          </span>
+        </h1>
+
+        <p class="lead hero__lead">
+          {
+            typograf(
+              'Эстетическая косметология и превентивная терапия в камерном пространстве без спешки: часовые врачебные приёмы, выверенные протоколы и прозрачный план заботы о себе.'
+            )
+          }
+        </p>
+
+        <div class="hero__actions">
+          <a href={bookingUrl()} class="btn btn--primary">Записаться на приём</a>
+          <a href={withBase('/uslugi/')} class="btn btn--outline">Изучить направления</a>
+        </div>
+
+        <dl class="hero__facts">
+          <div>
+            <dt>Направления</dt>
+            <dd>Косметология, дерматология и терапия</dd>
+          </div>
+          <div>
+            <dt>Часы работы</dt>
+            <dd>{siteConfig.hours.display}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="hero__media hero-photo-reveal">
+        <div class="media-frame hero__frame">
+          <ClinicPhoto
+            photoKey="clinic-reception"
+            sizes="(max-width: 960px) 94vw, 54vw"
+            priority={true}
+          />
+        </div>
+        <p class="hero__caption">
+          {typograf('Пространство приёма AURA MED: естественный дневной свет, тишина и отдельные кабинеты.')}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. DIRECTIONS — STAGGERED EDITORIAL DIPTYCH -->
+  <section class="section section--surface directions-sec" aria-labelledby="directions-heading">
+    <div class="container">
+      <div class="directions-sec__header" data-reveal>
+        <p class="eyebrow">Два крыла клиники</p>
+        <h2 id="directions-heading" class="heading-2">
+          Внешнее спокойствие кожи и <em>внутренний ресурс</em>
+        </h2>
+      </div>
+
+      <div class="directions-list">
+        {
+          directions.map((dir, index) => {
+            const dirCats = categories.filter((c) => c.data.direction === dir.id);
+            const isReversed = index % 2 === 1;
+            return (
+              <article
+                class:list={['direction-row', { 'direction-row--reverse': isReversed }]}
+                data-reveal
+              >
+                <div class="direction-row__media scroll-drift-media">
+                  <AuraVisual
+                    photoKey={dir.data.photoKey}
+                    auraPreset={dir.data.auraPreset}
+                    aspect="landscape"
+                    sizes="(max-width: 768px) 92vw, 460px"
+                  />
+                </div>
+
+                <div class="direction-row__content">
+                  <span class="direction-row__num tabular">Направление 0{index + 1}</span>
+                  <h3 class="heading-2 direction-row__title">{typograf(dir.data.title)}</h3>
+                  <p class="direction-row__desc">{typograf(dir.data.description)}</p>
+                  <p class="direction-row__note">{typograf(dir.data.approachNote)}</p>
+
+                  <ul class="direction-row__cats">
+                    {dirCats.map((cat) => (
+                      <li>
+                        <a href={categoryUrl(cat.id)} class="direction-row__cat-link">
+                          <span>{cat.data.title}</span>
+                          <span aria-hidden="true">→</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div class="direction-row__cta">
+                    <a
+                      href={bookingUrl({ direction: dir.id })}
+                      class="btn btn--outline btn--sm"
+                    >
+                      Записаться в отделение
+                    </a>
+                  </div>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. FEATURED SERVICES — ARCHITECTURAL LEDGER -->
+  <section class="section services-ledger" aria-labelledby="featured-services-heading">
+    <div class="container services-ledger__layout">
+      <div class="services-ledger__aside" data-reveal>
+        <p class="eyebrow">Ключевые протоколы</p>
+        <h2 id="featured-services-heading" class="heading-2">
+          Процедуры и приёмы с <em>прозрачным</em> содержанием
+        </h2>
+        <p class="services-ledger__intro">
+          {
+            typograf(
+              'Каждая услуга описана нейтрально и подробно: кому подходит, как проходит по шагам и какая подготовка понадобится до визита.'
+            )
+          }
+        </p>
+        <div class="services-ledger__links">
+          <a href={withBase('/uslugi/')} class="btn btn--primary btn--sm">
+            Все 12 услуг каталога
+          </a>
+          <a href={withBase('/ceny/')} class="btn btn--outline btn--sm">
+            Полный прайс-лист
+          </a>
+        </div>
+        <p class="medical-notice services-ledger__disclaimer">
+          {siteConfig.brand.contraindications}
+        </p>
+      </div>
+
+      <div class="services-ledger__items">
+        {
+          featuredServices.map((srv) => {
+            const price = getPrice(srv.data.priceId);
+            const href = serviceUrl(srv.data.category, srv.id);
+            return (
+              <article class="ledger-item interactive-lift" data-reveal>
+                <a href={href} class="ledger-item__thumb" tabindex="-1" aria-hidden="true">
+                  <AuraVisual
+                    photoKey={srv.data.photoKey}
+                    auraPreset={srv.data.auraPreset}
+                    codeLabel={srv.data.codeLabel}
+                    aspect="landscape"
+                    sizes="180px"
+                    transitionName={`service-media-${srv.id}`}
+                  />
+                </a>
+
+                <div class="ledger-item__body">
+                  <div class="ledger-item__top">
+                    <span class="ledger-item__code tabular">{srv.data.codeLabel}</span>
+                    <span class="ledger-item__duration tabular">{srv.data.duration}</span>
+                  </div>
+                  <h3 class="ledger-item__title">
+                    <a href={href}>{typograf(srv.data.title)}</a>
+                  </h3>
+                  <p class="ledger-item__summary">{typograf(srv.data.summary)}</p>
+                </div>
+
+                <div class="ledger-item__price-col">
+                  <span class="ledger-item__price tabular">{price.formatted}</span>
+                  <a href={href} class="ledger-item__more">
+                    Подробнее
+                  </a>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. INTERACTIVE 3-QUESTION CATEGORY QUIZ -->
+  <CategoryQuiz id="home-quiz" />
+
+  <!-- 5. DOCTORS — PORTRAIT SALON & COLLEAGUE INDEX -->
+  <section class="section doctors-home" aria-labelledby="home-doctors-heading">
+    <div class="container">
+      <div class="doctors-home__head" data-reveal>
+        <div>
+          <p class="eyebrow">Врачи клиники</p>
+          <h2 id="home-doctors-heading" class="heading-2">
+            Внимательный диалог <em>на равных</em>
+          </h2>
+        </div>
+        <a href={withBase('/vrachi/')} class="btn btn--outline btn--sm">
+          Все специалисты ({doctors.length})
+        </a>
+      </div>
+
+      <div class="doctors-home__featured">
+        {
+          portraitDoctors.map((doc) => (
+            <article class="doctor-spotlight interactive-lift" data-reveal>
+              <div class="doctor-spotlight__media-wrap">
+                <div class="aura-halo doctor-spotlight__halo" aria-hidden="true"></div>
+                <a
+                  href={doctorUrl(doc.id)}
+                  class="doctor-spotlight__photo-link"
+                  aria-label={`Профиль врача: ${doc.data.name}`}
+                >
+                  <AuraVisual
+                    photoKey={doc.data.photoKey}
+                    auraPreset={doc.data.auraPreset}
+                    monogram={doc.data.initials}
+                    aspect="landscape"
+                    sizes="(max-width: 768px) 90vw, 420px"
+                    transitionName={`doctor-media-${doc.id}`}
+                  />
+                </a>
+              </div>
+
+              <div class="doctor-spotlight__info">
+                <p class="doctor-spotlight__role">{doc.data.role}</p>
+                <h3 class="heading-3 doctor-spotlight__name">
+                  <a href={doctorUrl(doc.id)}>{doc.data.name}</a>
+                </h3>
+                <p class="doctor-spotlight__bio">{typograf(doc.data.bio)}</p>
+                <ul class="doctor-spotlight__tags" aria-label="Ключевые области практики">
+                  {doc.data.specialties.slice(0, 3).map((tag) => (
+                    <li>{tag}</li>
+                  ))}
+                </ul>
+                <div class="doctor-spotlight__actions">
+                  <a href={doctorUrl(doc.id)} class="doctor-spotlight__profile-link">
+                    О подходе врача
+                  </a>
+                  <a
+                    href={bookingUrl({ direction: doc.data.direction, doctor: doc.id })}
+                    class="btn btn--outline btn--sm"
+                  >
+                    Записаться
+                  </a>
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+
+      <div class="doctors-home__roster" data-reveal>
+        {
+          monogramDoctors.map((doc) => (
+            <a href={doctorUrl(doc.id)} class="roster-row interactive-lift">
+              <div class="roster-row__avatar">
+                <AuraVisual
+                  auraPreset={doc.data.auraPreset}
+                  monogram={doc.data.initials}
+                  aspect="square"
+                  transitionName={`doctor-media-${doc.id}`}
+                />
+              </div>
+              <div class="roster-row__text">
+                <span class="roster-row__name">{doc.data.name}</span>
+                <span class="roster-row__role">{doc.data.role}</span>
+              </div>
+              <span class="roster-row__arrow" aria-hidden="true">Профиль →</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. SPECIAL PROGRAMS & TACTILE CERTIFICATE -->
+  <section class="section section--surface promos-home" aria-labelledby="home-promos-heading">
+    <div class="container promos-home__grid">
+      <article class="promo-feature" data-reveal>
+        <div class="promo-feature__media">
+          <AuraVisual
+            photoKey={certificatePromo.data.photoKey}
+            auraPreset={certificatePromo.data.auraPreset}
+            aspect="landscape"
+            sizes="(max-width: 768px) 92vw, 480px"
+          />
+        </div>
+        <div class="promo-feature__body">
+          <p class="eyebrow">Особый знак внимания</p>
+          <h2 id="home-promos-heading" class="heading-2">
+            {typograf(certificatePromo.data.title)}
+          </h2>
+          <p class="promo-feature__summary">{typograf(certificatePromo.data.summary)}</p>
+          <div class="promo-feature__footer">
+            <span class="promo-feature__price tabular">
+              {getPrice(certificatePromo.data.priceId).formatted}
+            </span>
+            <a href={withBase('/akcii/')} class="btn btn--outline btn--sm">
+              Условия оформления
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <div class="promos-home__side" data-reveal>
+        <p class="eyebrow">Комплексные визиты</p>
+        <div class="promos-home__stack">
+          {
+            otherPromos.map((pr) => (
+              <article class="promo-compact">
+                <span class="promo-compact__period">{pr.data.periodLabel}</span>
+                <h3 class="heading-3 promo-compact__title">{typograf(pr.data.title)}</h3>
+                <p class="promo-compact__desc">{typograf(pr.data.summary)}</p>
+                <div class="promo-compact__bottom">
+                  <span class="promo-compact__price tabular">
+                    {getPrice(pr.data.priceId).formatted}
+                  </span>
+                  <a
+                    href={bookingUrl({
+                      direction: pr.data.direction === 'all' ? undefined : pr.data.direction,
+                      service: pr.data.relatedServiceSlug,
+                      promo: pr.id,
+                    })}
+                    class="promo-compact__link"
+                  >
+                    Записаться по программе →
+                  </a>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+        <a href={withBase('/akcii/')} class="promos-home__all">
+          Смотреть все специальные программы
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONDITIONAL REVIEWS (renders nothing when reviews collection is empty) -->
+  <ReviewsSection reviews={reviews} />
+
+  <!-- 7. ONE DARK FULL-WIDTH SECTION -->
+  <BookingBand />
+
+  <!-- 8. EDITORIAL JOURNAL TEASERS -->
+  <section class="section journal-home" aria-labelledby="home-journal-heading">
+    <div class="container">
+      <div class="journal-home__head" data-reveal>
+        <div>
+          <p class="eyebrow">Журнал AURA MED</p>
+          <h2 id="home-journal-heading" class="heading-2">
+            Спокойные разборы <em>от врачей клиники</em>
+          </h2>
+        </div>
+        <a href={withBase('/blog/')} class="btn btn--outline btn--sm">
+          Все статьи журнала
+        </a>
+      </div>
+
+      <div class="journal-home__editorial">
+        {
+          leadArticle && (
+            <article class="journal-lead interactive-lift" data-reveal>
+              <a href={articleUrl(leadArticle.id)} class="journal-lead__visual" aria-hidden="true" tabindex="-1">
+                <AuraVisual
+                  auraPreset={leadArticle.data.auraPreset}
+                  codeLabel={leadArticle.data.category}
+                  caption={leadArticle.data.readingTime}
+                  aspect="wide"
+                />
+              </a>
+              <div class="journal-lead__meta">
+                <span>{leadArticle.data.category}</span>
+                <span class="tabular">{formatDateRu(leadArticle.data.publishedAt)}</span>
+                <span>{leadArticle.data.readingTime}</span>
+              </div>
+              <h3 class="heading-2 journal-lead__title">
+                <a href={articleUrl(leadArticle.id)}>{typograf(leadArticle.data.title)}</a>
+              </h3>
+              <p class="journal-lead__excerpt">{typograf(leadArticle.data.excerpt)}</p>
+              {doctorMap.get(leadArticle.data.authorSlug) && (
+                <p class="journal-lead__author">
+                  Автор: {doctorMap.get(leadArticle.data.authorSlug)?.name}
+                </p>
+              )}
+            </article>
+          )
+        }
+
+        <div class="journal-side">
+          {
+            sideArticles.map((art) => {
+              const author = doctorMap.get(art.data.authorSlug);
+              return (
+                <article class="journal-side__item" data-reveal>
+                  <div class="journal-lead__meta">
+                    <span>{art.data.category}</span>
+                    <span class="tabular">{formatDateRu(art.data.publishedAt)}</span>
+                  </div>
+                  <h3 class="heading-3 journal-side__title">
+                    <a href={articleUrl(art.id)}>{typograf(art.data.title)}</a>
+                  </h3>
+                  <p class="journal-side__excerpt">{typograf(art.data.excerpt)}</p>
+                  {author && <p class="journal-lead__author">Автор: {author.shortName}</p>}
+                </article>
+              );
+            })
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* 1. HERO */
+  .hero {
+    position: relative;
+    padding-block: clamp(2.25rem, 5vw, 4.75rem) clamp(3.5rem, 7vw, 6.25rem);
+    overflow: hidden;
+  }
+
+  .hero__halo-wrap {
+    position: absolute;
+    right: 6%;
+    top: 6%;
+    width: min(680px, 72vw);
+    height: min(620px, 68vw);
+    pointer-events: none;
+    z-index: 0;
+    transition: transform 650ms var(--ease-out);
+  }
+
+  .hero__halo {
+    inset: 0;
+  }
+
+  .hero__grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.18fr);
+    gap: clamp(2rem, 4.2vw, 4rem);
+    align-items: center;
+  }
+
+  .hero__title {
+    margin-bottom: 1.4rem;
+  }
+
+  .hero__lead {
+    margin-bottom: 2rem;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-bottom: 2.4rem;
+  }
+
+  .hero__facts {
+    margin: 0;
+    padding-top: 1.35rem;
+    border-top: 1px solid var(--hairline);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .hero__facts dt {
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 0.25rem;
+  }
+
+  .hero__facts dd {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--ink-secondary);
+  }
+
+  .hero__frame {
+    border-radius: var(--radius-hero);
+    aspect-ratio: 16 / 9.4;
+    box-shadow: 0 28px 64px rgba(20, 32, 31, 0.08);
+  }
+
+  .hero__caption {
+    margin: 0.85rem 0 0;
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+  }
+
+  /* 2. DIRECTIONS */
+  .directions-sec__header {
+    max-width: 44rem;
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .directions-list {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(2.75rem, 6vw, 4.75rem);
+  }
+
+  .direction-row {
+    display: grid;
+    grid-template-columns: minmax(280px, 480px) minmax(0, 1fr);
+    gap: clamp(1.75rem, 4.5vw, 4.25rem);
+    align-items: center;
+    padding-top: clamp(2rem, 4vw, 3rem);
+    border-top: 1px solid var(--hairline);
+  }
+
+  .direction-row--reverse {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 480px);
+  }
+
+  .direction-row--reverse .direction-row__media {
+    order: 2;
+    justify-self: end;
+  }
+
+  .direction-row__media {
+    width: 100%;
+    max-width: 480px;
+  }
+
+  .direction-row__num {
+    display: inline-block;
+    font-size: 0.78rem;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 0.65rem;
+  }
+
+  .direction-row__title {
+    margin-bottom: 1rem;
+  }
+
+  .direction-row__desc {
+    margin: 0 0 0.85rem;
+    color: var(--ink-secondary);
+    max-width: 58ch;
+  }
+
+  .direction-row__note {
+    margin: 0 0 1.5rem;
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+    max-width: 56ch;
+  }
+
+  .direction-row__cats {
+    list-style: none;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    border-top: 1px solid var(--hairline);
+    max-width: 34rem;
+  }
+
+  .direction-row__cats li {
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .direction-row__cat-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.78rem;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+  }
+
+  /* 3. SERVICES LEDGER */
+  .services-ledger__layout {
+    display: grid;
+    grid-template-columns: minmax(260px, 0.82fr) minmax(0, 1.48fr);
+    gap: clamp(2.25rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+
+  .services-ledger__aside {
+    position: sticky;
+    top: calc(var(--header-height) + 28px);
+  }
+
+  .services-ledger__intro {
+    margin: 1.1rem 0 1.65rem;
+    color: var(--ink-secondary);
+  }
+
+  .services-ledger__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .services-ledger__items {
+    border-top: 1px solid var(--hairline-strong);
+  }
+
+  .ledger-item {
+    display: grid;
+    grid-template-columns: 148px minmax(0, 1fr) auto;
+    gap: 1.4rem;
+    align-items: center;
+    padding-block: 1.5rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .ledger-item__thumb {
+    display: block;
+    width: 148px;
+  }
+
+  .ledger-item__top {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    margin-bottom: 0.35rem;
+  }
+
+  .ledger-item__code {
+    letter-spacing: 0.1em;
+    color: var(--teal);
+  }
+
+  .ledger-item__title {
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 1.9vw, 1.75rem);
+    line-height: 1.14;
+    margin: 0 0 0.4rem;
+  }
+
+  .ledger-item__title a {
+    text-decoration: none;
+  }
+
+  .ledger-item__summary {
+    margin: 0;
+    font-size: 0.91rem;
+    line-height: 1.52;
+    color: var(--ink-secondary);
+  }
+
+  .ledger-item__price-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.45rem;
+    white-space: nowrap;
+  }
+
+  .ledger-item__price {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .ledger-item__more {
+    font-size: 0.84rem;
+    color: var(--teal);
+    text-decoration: none;
+  }
+
+  .ledger-item__more:hover {
+    text-decoration: underline;
+  }
+
+  /* 5. DOCTORS */
+  .doctors-home__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem;
+    margin-bottom: 2.75rem;
+  }
+
+  .doctors-home__featured {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.75rem, 3.5vw, 3rem);
+    margin-bottom: 2.5rem;
+  }
+
+  .doctor-spotlight {
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
+    padding: clamp(1.25rem, 2.4vw, 1.85rem);
+    border-radius: var(--radius-frame);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--hairline);
+  }
+
+  .doctor-spotlight__media-wrap {
+    position: relative;
+    max-width: 440px;
+  }
+
+  .doctor-spotlight__halo {
+    inset: -8%;
+    opacity: 0.55;
+  }
+
+  .doctor-spotlight__photo-link {
+    position: relative;
+    z-index: 1;
+    display: block;
+  }
+
+  .doctor-spotlight__role {
+    margin: 0 0 0.35rem;
+    font-size: 0.82rem;
+    color: var(--teal);
+    font-weight: 500;
+  }
+
+  .doctor-spotlight__name {
+    margin-bottom: 0.65rem;
+  }
+
+  .doctor-spotlight__name a {
+    text-decoration: none;
+  }
+
+  .doctor-spotlight__bio {
+    margin: 0 0 1.1rem;
+    font-size: 0.93rem;
+    color: var(--ink-secondary);
+    line-height: 1.58;
+  }
+
+  .doctor-spotlight__tags {
+    list-style: none;
+    margin: 0 0 1.3rem;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .doctor-spotlight__tags li {
+    padding: 0.32rem 0.72rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-canvas);
+    border: 1px solid var(--hairline);
+    font-size: 0.79rem;
+    color: var(--ink-secondary);
+  }
+
+  .doctor-spotlight__actions {
+    margin-top: auto;
+    padding-top: 1rem;
+    border-top: 1px solid var(--hairline);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .doctor-spotlight__profile-link {
+    font-size: 0.88rem;
+    font-weight: 500;
+  }
+
+  .doctors-home__roster {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .roster-row {
+    display: grid;
+    grid-template-columns: 68px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem 1.15rem;
+    border-radius: 20px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--hairline);
+    text-decoration: none;
+  }
+
+  .roster-row__avatar :global(.aura-plate__inner) {
+    padding: 0.35rem;
+  }
+
+  .roster-row__avatar :global(.aura-plate__monogram) {
+    font-size: 1.35rem;
+  }
+
+  .roster-row__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .roster-row__name {
+    font-family: var(--font-display);
+    font-size: 1.32rem;
+    color: var(--ink);
+    line-height: 1.15;
+  }
+
+  .roster-row__role {
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+  }
+
+  .roster-row__arrow {
+    font-size: 0.82rem;
+    color: var(--teal);
+    white-space: nowrap;
+  }
+
+  /* 6. PROMOS */
+  .promos-home__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4.25rem);
+    align-items: start;
+  }
+
+  .promo-feature {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .promo-feature__media {
+    max-width: 490px;
+  }
+
+  .promo-feature__summary {
+    margin: 0.95rem 0 1.35rem;
+    color: var(--ink-secondary);
+    max-width: 52ch;
+  }
+
+  .promo-feature__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.1rem;
+  }
+
+  .promo-feature__price {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .promos-home__stack {
+    border-top: 1px solid var(--hairline-strong);
+    margin-bottom: 1.25rem;
+  }
+
+  .promo-compact {
+    padding-block: 1.45rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .promo-compact__period {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    margin-bottom: 0.35rem;
+  }
+
+  .promo-compact__title {
+    margin-bottom: 0.5rem;
+  }
+
+  .promo-compact__desc {
+    margin: 0 0 0.9rem;
+    font-size: 0.91rem;
+    color: var(--ink-secondary);
+  }
+
+  .promo-compact__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .promo-compact__price {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 600;
+  }
+
+  .promo-compact__link {
+    font-size: 0.88rem;
+    color: var(--teal);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .promos-home__all {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  /* 8. JOURNAL */
+  .journal-home__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .journal-home__editorial {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: clamp(2rem, 4.5vw, 3.75rem);
+    align-items: start;
+  }
+
+  .journal-lead__visual {
+    display: block;
+    margin-bottom: 1.35rem;
+  }
+
+  .journal-lead__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem 1rem;
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    margin-bottom: 0.55rem;
+  }
+
+  .journal-lead__title {
+    margin-bottom: 0.75rem;
+  }
+
+  .journal-lead__title a,
+  .journal-side__title a {
+    text-decoration: none;
+  }
+
+  .journal-lead__excerpt,
+  .journal-side__excerpt {
+    margin: 0 0 0.7rem;
+    color: var(--ink-secondary);
+    font-size: 0.95rem;
+  }
+
+  .journal-lead__author {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--teal);
+  }
+
+  .journal-side {
+    border-top: 1px solid var(--hairline-strong);
+  }
+
+  .journal-side__item {
+    padding-block: 1.45rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .journal-side__title {
+    margin-bottom: 0.5rem;
+  }
+
+  /* MOBILE SEPARATE DESIGN */
+  @media (max-width: 960px) {
+    .hero__grid,
+    .direction-row,
+    .direction-row--reverse,
+    .services-ledger__layout,
+    .doctors-home__featured,
+    .doctors-home__roster,
+    .promos-home__grid,
+    .journal-home__editorial {
+      grid-template-columns: 1fr;
+    }
+
+    .direction-row--reverse .direction-row__media {
+      order: 0;
+      justify-self: start;
+    }
+
+    .services-ledger__aside {
+      position: static;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .hero__facts {
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+    }
+
+    .ledger-item {
+      grid-template-columns: 1fr;
+      gap: 0.9rem;
+    }
+
+    .ledger-item__thumb {
+      width: 100%;
+      max-width: 220px;
+    }
+
+    .ledger-item__price-col {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding-top: 0.5rem;
+      border-top: 1px dashed var(--hairline);
+    }
+
+    .roster-row {
+      grid-template-columns: 56px minmax(0, 1fr);
+    }
+
+    .roster-row__arrow {
+      display: none;
+    }
+  }
+</style>

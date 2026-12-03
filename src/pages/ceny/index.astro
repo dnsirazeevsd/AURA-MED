@@ -1,0 +1,404 @@
+---
+import BookingBand from '../../components/BookingBand.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { siteConfig } from '../../config/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { bookingUrl, getSiteData, serviceUrl } from '../../utils/data';
+import { formatPriceFrom, typograf } from '../../utils/format';
+
+const { directions, prices, services } = await getSiteData();
+const serviceMap = new Map(services.map((s) => [s.id, s]));
+
+// Group prices by groupTitle preserving order
+const groupNames = Array.from(new Set(prices.map((p) => p.data.groupTitle)));
+const groupedPrices = groupNames.map((groupTitle) => ({
+  groupTitle,
+  items: prices.filter((p) => p.data.groupTitle === groupTitle),
+}));
+---
+
+<BaseLayout
+  title="Прайс-лист на услуги"
+  description="Открытый прайс-лист клиники AURA MED: консультации дерматолога и терапевта, дерматоскопия, аппаратные процедуры и чекап-программы."
+>
+  <section class="section prices-page" data-prices-root aria-labelledby="prices-heading">
+    <div class="container">
+      <Breadcrumbs items={[{ label: 'Цены' }]} />
+
+      <div class="prices-page__head">
+        <div>
+          <p class="eyebrow">Открытый прейскурант · {prices.length} позиций</p>
+          <h1 id="prices-heading" class="heading-1">
+            Стоимость <em>консультаций и процедур</em>
+          </h1>
+        </div>
+        <p class="lead">
+          {
+            typograf(
+              'Ориентировочная стоимость указана в рублях. Точный объём процедур или диагностического блока согласуется с вами до начала приёма.'
+            )
+          }
+        </p>
+      </div>
+
+      <!-- Controls -->
+      <section class="prices-controls" aria-label="Поиск и фильтрация по прайсу">
+        <div class="prices-controls__search">
+          <label for="price-live-search" class="sr-only">
+            Поиск по названию услуги или коду позиции
+          </label>
+          <input
+            id="price-live-search"
+            type="search"
+            class="field__input"
+            placeholder="Поиск по названию или коду (например: ЭКГ, дерматоскопия, АК-01)…"
+            autocomplete="off"
+            data-price-search
+          />
+        </div>
+
+        <div class="prices-controls__pills" role="group" aria-label="Фильтр по направлению">
+          <button
+            type="button"
+            class="price-pill is-active"
+            aria-pressed="true"
+            data-price-dir="all"
+          >
+            Все позиции
+          </button>
+          {
+            directions.map((dir) => (
+              <button
+                type="button"
+                class="price-pill"
+                aria-pressed="false"
+                data-price-dir={dir.id}
+              >
+                {dir.data.shortTitle}
+              </button>
+            ))
+          }
+        </div>
+      </section>
+
+      <p class="prices-count tabular" aria-live="polite" data-price-count>
+        Показано позиций: {prices.length} из {prices.length}
+      </p>
+
+      <!-- Grouped tables -->
+      <div class="prices-groups">
+        {
+          groupedPrices.map((group) => (
+            <section class="price-group" data-price-group aria-label={group.groupTitle}>
+              <h2 class="heading-3 price-group__title">{group.groupTitle}</h2>
+
+              <div class="price-table-wrap">
+                <table class="price-table">
+                  <caption class="sr-only">{group.groupTitle}</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col" class="price-table__col-code">Код</th>
+                      <th scope="col">Наименование услуги</th>
+                      <th scope="col" class="price-table__col-dur">Время</th>
+                      <th scope="col" class="price-table__col-val">Стоимость</th>
+                      <th scope="col" class="price-table__col-act">Запись</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {group.items.map((row) => {
+                      const linkedService = row.data.serviceSlug
+                        ? serviceMap.get(row.data.serviceSlug)
+                        : undefined;
+                      return (
+                        <tr
+                          class="price-row"
+                          data-price-row
+                          data-direction={row.data.direction}
+                          data-search={`${row.data.code} ${row.data.title} ${row.data.groupTitle}`}
+                        >
+                          <td class="price-row__code tabular" data-label="Код">
+                            {row.data.code}
+                          </td>
+                          <td class="price-row__title" data-label="Услуга">
+                            {linkedService ? (
+                              <a
+                                href={serviceUrl(linkedService.data.category, linkedService.id)}
+                                class="price-row__link"
+                              >
+                                {typograf(row.data.title)}
+                              </a>
+                            ) : (
+                              <span>{typograf(row.data.title)}</span>
+                            )}
+                          </td>
+                          <td class="price-row__dur tabular" data-label="Время">
+                            {row.data.duration}
+                          </td>
+                          <td class="price-row__val tabular" data-label="Стоимость">
+                            {formatPriceFrom(row.data.priceFrom)}
+                          </td>
+                          <td class="price-row__act">
+                            <a
+                              href={bookingUrl({
+                                direction: row.data.direction,
+                                service: row.data.serviceSlug,
+                              })}
+                              class="price-row__book"
+                            >
+                              Записаться
+                            </a>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          ))
+        }
+      </div>
+
+      <div class="prices-empty" data-price-empty hidden>
+        <p>По вашему запросу позиций в прайс-листе не найдено.</p>
+        <button type="button" class="btn btn--outline btn--sm" data-price-reset>
+          Показать весь прайс-лист
+        </button>
+      </div>
+
+      <p class="medical-notice prices-disclaimer">
+        Информация на странице не является публичной офертой. {siteConfig.brand.contraindications}.
+      </p>
+    </div>
+
+    <script src="../../scripts/filters.ts"></script>
+  </section>
+
+  <BookingBand />
+</BaseLayout>
+
+<style>
+  .prices-page__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 2rem;
+    align-items: end;
+    margin-bottom: 2.25rem;
+  }
+
+  .prices-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) auto;
+    gap: 1rem;
+    align-items: center;
+    padding: 1.15rem;
+    border-radius: var(--radius-card);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--hairline-strong);
+    margin-bottom: 1rem;
+  }
+
+  .prices-controls__pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .price-pill {
+    padding: 0.6rem 1.05rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--hairline-strong);
+    background-color: var(--bg-canvas);
+    font-size: 0.87rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .price-pill.is-active {
+    background-color: var(--teal);
+    border-color: var(--teal);
+    color: var(--bg-surface);
+  }
+
+  .prices-count {
+    margin: 0 0 2rem;
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+  }
+
+  .prices-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 2.75rem;
+  }
+
+  .price-group[hidden],
+  .price-row[hidden],
+  .prices-empty[hidden] {
+    display: none;
+  }
+
+  .price-group__title {
+    margin-bottom: 1rem;
+  }
+
+  .price-table-wrap {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+  }
+
+  .price-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  .price-table thead th {
+    padding: 0.95rem 1.2rem;
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    border-bottom: 1px solid var(--hairline-strong);
+    background-color: var(--bg-sage-soft);
+  }
+
+  .price-table tbody td {
+    padding: 1rem 1.2rem;
+    border-bottom: 1px solid var(--hairline);
+    vertical-align: middle;
+  }
+
+  .price-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .price-row {
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .price-row:hover {
+    background-color: rgba(221, 232, 226, 0.32);
+  }
+
+  .price-table__col-code,
+  .price-row__code {
+    width: 86px;
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .price-row__link {
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .price-row__link:hover {
+    text-decoration: underline;
+  }
+
+  .price-table__col-dur,
+  .price-row__dur {
+    width: 115px;
+    font-size: 0.88rem;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .price-table__col-val,
+  .price-row__val {
+    width: 150px;
+    font-family: var(--font-display);
+    font-size: 1.32rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .price-table__col-act,
+  .price-row__act {
+    width: 120px;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .price-row__book {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--teal);
+    text-decoration: none;
+  }
+
+  .price-row__book:hover {
+    text-decoration: underline;
+  }
+
+  .prices-empty {
+    padding: 2.5rem;
+    text-align: center;
+    background-color: var(--bg-surface);
+    border-radius: var(--radius-card);
+    border: 1px solid var(--hairline);
+  }
+
+  .prices-disclaimer {
+    margin-top: 2.5rem;
+  }
+
+  /* Responsive mobile cards instead of horizontal table scroll! */
+  @media (max-width: 960px) {
+    .prices-page__head,
+    .prices-controls {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .price-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+    }
+
+    .price-table,
+    .price-table tbody,
+    .price-table tr,
+    .price-table td {
+      display: block;
+      width: 100%;
+    }
+
+    .price-row {
+      padding: 1rem 1.1rem;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .price-table tbody td {
+      padding: 0.2rem 0;
+      border-bottom: 0;
+      width: auto;
+      text-align: left;
+    }
+
+    .price-row__title {
+      font-size: 0.98rem;
+      margin-block: 0.25rem;
+    }
+
+    .price-row__val {
+      margin-top: 0.35rem;
+    }
+
+    .price-row__act {
+      margin-top: 0.4rem;
+    }
+  }
+</style>

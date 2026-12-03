@@ -1,0 +1,69 @@
+---
+import BookingBand from '../../components/BookingBand.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { siteConfig } from '../../config/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Политика конфиденциальности"
+  description="Порядок обработки технических и контактных данных на сайте AURA MED."
+>
+  <section class="section">
+    <div class="container">
+      <Breadcrumbs items={[{ label: 'Политика конфиденциальности' }]} />
+
+      <header class="legal-head">
+        <p class="eyebrow">Правовая информация</p>
+        <h1 class="heading-1">Политика <em>конфиденциальности</em></h1>
+      </header>
+
+      <div class="prose">
+        <p>
+          Настоящий документ описывает порядок обращения с техническими и контактными сведениями
+          посетителей веб-сайта <strong>{siteConfig.brand.name}</strong> ({siteConfig.siteUrl}).
+        </p>
+
+        <h2>1. Какие данные могут указываться в формах</h2>
+        <p>
+          На страницах записи на приём и обратной связи предусмотрены поля для ввода имени,
+          контактного телефона, адреса электронной почты и текстового комментария. Если в среде
+          развёртывания не задан внешний адрес обработчика форм (<code>PUBLIC_FORM_ENDPOINT</code>),
+          введённые сведения остаются исключительно в браузере пользователя и формируют локальную
+          сводку для самостоятельного копирования.
+        </p>
+
+        <h2>2. Использование при подключённом обработчике</h2>
+        <p>
+          При подключении владельцем сайта собственного серверного обработчика передаваемые через
+          форму сведения направляются по защищённому протоколу HTTPS в формате JSON исключительно
+          для обратной связи по запросу пользователя и согласования времени визита. Сторонние
+          рекламные пиксели, трекеры и системы поведенческой аналитики на сайте не используются.
+        </p>
+
+        <h2>3. Технические файлы cookie и локальное хранилище</h2>
+        <p>
+          Сайт использует минимальный объём технического хранилища браузера
+          (<code>localStorage</code> и <code>sessionStorage</code>) только для двух сервисных задач:
+          запоминания факта закрытия уведомления о cookie и временного сохранения выбранного
+          раздела при переходе к форме записи в рамках текущей вкладки.
+        </p>
+
+        <h2>4. Контактные реквизиты проекта</h2>
+        <p>
+          Адрес в рамках концепта: {siteConfig.contacts.addressLine}.<br />
+          Электронная почта: <a href={siteConfig.contacts.emailHref}>{siteConfig.contacts.email}</a>.<br />
+          Телефон: <a href={siteConfig.contacts.phoneHref}>{siteConfig.contacts.phoneFormatted}</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <BookingBand />
+</BaseLayout>
+
+<style>
+  .legal-head {
+    margin-bottom: 2.25rem;
+  }
+</style>

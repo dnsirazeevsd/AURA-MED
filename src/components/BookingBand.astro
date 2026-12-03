@@ -1,0 +1,133 @@
+---
+import { siteConfig } from '../config/site';
+import { bookingUrl } from '../utils/data';
+import { typograf } from '../utils/format';
+
+interface Props {
+  eyebrow?: string;
+  headingHtml?: string;
+  text?: string;
+  direction?: string;
+  service?: string;
+  doctor?: string;
+  primaryLabel?: string;
+}
+
+const {
+  eyebrow = 'Запись на очный приём',
+  headingHtml = 'Выберите спокойное время <em>без спешки и ожидания</em>',
+  text = 'Администратор заранее подготовит карту визита, а у врача будет достаточно времени, чтобы выслушать вас и ответить на каждый вопрос.',
+  direction,
+  service,
+  doctor,
+  primaryLabel = 'Перейти к выбору времени',
+} = Astro.props;
+
+const targetHref = bookingUrl({ direction, service, doctor });
+---
+
+<section class="section section-dark booking-band" aria-label="Приглашение на приём">
+  <div class="booking-band__glow" aria-hidden="true"></div>
+  <div class="container booking-band__grid">
+    <div class="booking-band__copy" data-reveal>
+      <p class="eyebrow">{eyebrow}</p>
+      <h2 class="heading-2" set:html={headingHtml} />
+      <p class="lead booking-band__lead">{typograf(text)}</p>
+    </div>
+
+    <div class="booking-band__panel" data-reveal>
+      <div class="booking-band__meta">
+        <span class="booking-band__label">Часы работы клиники</span>
+        <span class="booking-band__val">{siteConfig.hours.display}</span>
+      </div>
+      <div class="booking-band__meta">
+        <span class="booking-band__label">Адрес</span>
+        <span class="booking-band__val">{siteConfig.contacts.addressShort}</span>
+      </div>
+      <div class="booking-band__actions">
+        <a href={targetHref} class="btn btn--light">
+          {primaryLabel}
+        </a>
+        <a href={siteConfig.contacts.phoneHref} class="btn btn--ghost-light tabular">
+          {siteConfig.contacts.phoneFormatted}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .booking-band {
+    position: relative;
+  }
+
+  .booking-band__glow {
+    position: absolute;
+    right: -12%;
+    top: -35%;
+    width: 560px;
+    height: 560px;
+    border-radius: 50%;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 40% 40%, rgba(246, 201, 176, 0.24) 0%, transparent 65%),
+      radial-gradient(circle at 70% 70%, rgba(191, 230, 218, 0.2) 0%, transparent 68%);
+    filter: blur(36px);
+  }
+
+  .booking-band__grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(290px, 0.95fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
+  }
+
+  .booking-band__lead {
+    margin-top: 1.15rem;
+  }
+
+  .booking-band__panel {
+    padding: clamp(1.5rem, 3vw, 2.2rem);
+    border-radius: var(--radius-card);
+    border: 1px solid var(--hairline-on-dark);
+    background-color: rgba(255, 253, 250, 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  .booking-band__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding-bottom: 0.95rem;
+    border-bottom: 1px solid var(--hairline-on-dark);
+  }
+
+  .booking-band__label {
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--teal-on-dark-muted);
+  }
+
+  .booking-band__val {
+    font-size: 0.98rem;
+    color: var(--bg-surface);
+  }
+
+  .booking-band__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding-top: 0.25rem;
+  }
+
+  @media (max-width: 900px) {
+    .booking-band__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

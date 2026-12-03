@@ -1,0 +1,271 @@
+---
+import AuraVisual from '../../../components/AuraVisual.astro';
+import BookingBand from '../../../components/BookingBand.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import { siteConfig } from '../../../config/site';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { bookingUrl, categoryUrl, getSiteData, serviceUrl } from '../../../utils/data';
+import { typograf } from '../../../utils/format';
+
+export async function getStaticPaths() {
+  const { categories } = await getSiteData();
+  return categories.map((cat) => ({
+    params: { category: cat.id },
+    props: { category: cat },
+  }));
+}
+
+const { category } = Astro.props;
+const { directions, categories, services, getPrice } = await getSiteData();
+
+const direction = directions.find((d) => d.id === category.data.direction);
+const categoryServices = services.filter((s) => s.data.category === category.id);
+const otherCategories = categories.filter((c) => c.id !== category.id);
+---
+
+<BaseLayout
+  title={category.data.title}
+  description={category.data.summary}
+  pageDirection={category.data.direction}
+>
+  <section class="section cat-hero" aria-labelledby="category-title">
+    <div class="aura-halo cat-hero__halo" aria-hidden="true"></div>
+    <div class="container cat-hero__inner">
+      <Breadcrumbs
+        items={[
+          { label: 'Услуги', href: '/uslugi/' },
+          { label: category.data.title },
+        ]}
+      />
+
+      <p class="eyebrow">{direction?.data.title}</p>
+      <h1 id="category-title" class="heading-1 cat-hero__title">
+        {typograf(category.data.title)}
+      </h1>
+      <p class="lead cat-hero__lead">{typograf(category.data.description)}</p>
+    </div>
+  </section>
+
+  <section class="section section--surface" aria-label="Услуги раздела">
+    <div class="container">
+      <div class="cat-detailed-list">
+        {
+          categoryServices.map((srv, idx) => {
+            const price = getPrice(srv.data.priceId);
+            const href = serviceUrl(srv.data.category, srv.id);
+            return (
+              <article class="cat-srv-row" data-reveal>
+                <div class="cat-srv-row__media">
+                  <a href={href} aria-label={srv.data.title}>
+                    <AuraVisual
+                      photoKey={srv.data.photoKey}
+                      auraPreset={srv.data.auraPreset}
+                      codeLabel={srv.data.codeLabel}
+                      aspect="landscape"
+                      sizes="(max-width: 768px) 92vw, 420px"
+                      transitionName={`service-media-${srv.id}`}
+                    />
+                  </a>
+                </div>
+
+                <div class="cat-srv-row__content">
+                  <div class="cat-srv-row__top tabular">
+                    <span>0{idx + 1} · {srv.data.codeLabel}</span>
+                    <span>Длительность: {srv.data.duration}</span>
+                  </div>
+                  <h2 class="heading-2 cat-srv-row__title">
+                    <a href={href}>{typograf(srv.data.title)}</a>
+                  </h2>
+                  <p class="cat-srv-row__summary">{typograf(srv.data.summary)}</p>
+
+                  <ul class="cat-srv-row__points">
+                    {srv.data.whoItIsFor.slice(0, 2).map((point) => (
+                      <li>{typograf(point)}</li>
+                    ))}
+                  </ul>
+
+                  <div class="cat-srv-row__bottom">
+                    <span class="cat-srv-row__price tabular">{price.formatted}</span>
+                    <div class="cat-srv-row__btns">
+                      <a href={href} class="btn btn--outline btn--sm">
+                        Подробно о процедуре
+                      </a>
+                      <a
+                        href={bookingUrl({ direction: srv.data.direction, service: srv.id })}
+                        class="btn btn--primary btn--sm"
+                      >
+                        Записаться
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+
+      <p class="medical-notice cat-disclaimer">{siteConfig.brand.contraindications}</p>
+    </div>
+  </section>
+
+  <section class="section section--tight" aria-labelledby="other-cats-heading">
+    <div class="container">
+      <h2 id="other-cats-heading" class="heading-3 other-cats__title">Другие разделы каталога</h2>
+      <div class="other-cats__grid">
+        {
+          otherCategories.map((other) => (
+            <a href={categoryUrl(other.id)} class="other-cats__link">
+              <span class="other-cats__name">{other.data.title}</span>
+              <span class="other-cats__desc">{typograf(other.data.summary)}</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <BookingBand direction={category.data.direction} />
+</BaseLayout>
+
+<style>
+  .cat-hero {
+    position: relative;
+    overflow: hidden;
+    padding-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .cat-hero__halo {
+    right: -4%;
+    top: 0;
+    width: 480px;
+    height: 440px;
+    opacity: 0.55;
+  }
+
+  .cat-hero__inner {
+    position: relative;
+    z-index: 1;
+  }
+
+  .cat-hero__title {
+    max-width: 22ch;
+    margin-bottom: 1.15rem;
+  }
+
+  .cat-detailed-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2.75rem;
+  }
+
+  .cat-srv-row {
+    display: grid;
+    grid-template-columns: minmax(260px, 420px) minmax(0, 1fr);
+    gap: clamp(1.75rem, 4vw, 3.5rem);
+    align-items: center;
+    padding-bottom: 2.75rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .cat-srv-row__media {
+    max-width: 420px;
+  }
+
+  .cat-srv-row__top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    margin-bottom: 0.55rem;
+  }
+
+  .cat-srv-row__title {
+    margin-bottom: 0.85rem;
+  }
+
+  .cat-srv-row__title a {
+    text-decoration: none;
+  }
+
+  .cat-srv-row__summary {
+    margin: 0 0 1rem;
+    color: var(--ink-secondary);
+    max-width: 60ch;
+  }
+
+  .cat-srv-row__points {
+    margin: 0 0 1.4rem;
+    padding-left: 1.2rem;
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+  }
+
+  .cat-srv-row__points li {
+    margin-bottom: 0.35rem;
+  }
+
+  .cat-srv-row__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .cat-srv-row__price {
+    font-family: var(--font-display);
+    font-size: 1.7rem;
+    font-weight: 600;
+  }
+
+  .cat-srv-row__btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .cat-disclaimer {
+    margin-top: 2rem;
+  }
+
+  .other-cats__title {
+    margin-bottom: 1.25rem;
+  }
+
+  .other-cats__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .other-cats__link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1.2rem;
+    border-radius: var(--radius-card);
+    border: 1px solid var(--hairline);
+    background-color: var(--bg-surface);
+    text-decoration: none;
+  }
+
+  .other-cats__name {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    color: var(--ink);
+  }
+
+  .other-cats__desc {
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+  }
+
+  @media (max-width: 900px) {
+    .cat-srv-row,
+    .other-cats__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

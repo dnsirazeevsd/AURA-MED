@@ -1,0 +1,141 @@
+:root {
+  /* Core palette (2026 warm & light) */
+  --bg-canvas: #f7f3ee;
+  --bg-surface: #fffdfa;
+  --bg-sage: #dde8e2;
+  --bg-sage-soft: #e9f0ec;
+  --ink: #14201f;
+  --ink-secondary: #364745;
+  --ink-muted: #4b5e5b;
+  --teal: #0f4c4a;
+  --teal-hover: #0a3836;
+  --teal-on-dark-muted: rgba(255, 253, 250, 0.82);
+
+  /* Signature aura stops */
+  --aura-peach: #f6c9b0;
+  --aura-lilac: #cdbff0;
+  --aura-mint: #bfe6da;
+
+  /* Borders & hairlines */
+  --hairline: rgba(20, 32, 31, 0.12);
+  --hairline-strong: rgba(20, 32, 31, 0.24);
+  --hairline-on-dark: rgba(255, 253, 250, 0.18);
+  --focus-ring: #0f4c4a;
+  --error: #9b2626;
+  --error-bg: #fdf2f2;
+
+  /* Typography */
+  --font-display: 'Cormorant Garamond Variable', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Onest Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --text-hero: clamp(2.65rem, 5.4vw, 5.25rem);
+  --text-h1: clamp(2.35rem, 4.5vw, 4.35rem);
+  --text-h2: clamp(1.95rem, 3.4vw, 3.35rem);
+  --text-h3: clamp(1.45rem, 2.1vw, 2.05rem);
+  --text-lead: clamp(1.08rem, 1.35vw, 1.28rem);
+  --text-body: 1.03125rem;
+  --text-small: 0.9125rem;
+  --text-xs: 0.8125rem;
+
+  /* Radii */
+  --radius-hero: 32px;
+  --radius-frame: 28px;
+  --radius-card: 24px;
+  --radius-soft: 18px;
+  --radius-pill: 999px;
+
+  /* Spacing & grid */
+  --container-max: 1360px;
+  --gutter: clamp(1.125rem, 3.2vw, 3rem);
+  --section-space: clamp(4rem, 7.5vw, 7.25rem);
+  --section-space-tight: clamp(2.75rem, 5vw, 4.5rem);
+  --header-height: 82px;
+  --mobile-bar-height: 0px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 260ms;
+  --dur-med: 520ms;
+  --dur-slow: 880ms;
+}
+
+@media (max-width: 900px) {
+  :root {
+    --header-height: 68px;
+    --radius-hero: 26px;
+    --radius-frame: 24px;
+    --radius-card: 22px;
+    --mobile-bar-height: 76px;
+  }
+}
+
+/* Distinct aura gradient compositions (used selectively) */
+[data-aura='peach-mint'] {
+  --aura-bg:
+    radial-gradient(62% 62% at 24% 28%, rgba(246, 201, 176, 0.68) 0%, transparent 72%),
+    radial-gradient(58% 58% at 78% 74%, rgba(191, 230, 218, 0.72) 0%, transparent 74%),
+    linear-gradient(155deg, #fbf7f2 0%, #f1f6f3 100%);
+}
+
+[data-aura='lilac-peach'] {
+  --aura-bg:
+    radial-gradient(60% 60% at 74% 24%, rgba(205, 191, 240, 0.56) 0%, transparent 72%),
+    radial-gradient(64% 64% at 24% 78%, rgba(246, 201, 176, 0.64) 0%, transparent 74%),
+    linear-gradient(145deg, #faf6f2 0%, #f5f1fa 100%);
+}
+
+[data-aura='mint-ivory'] {
+  --aura-bg:
+    radial-gradient(65% 65% at 30% 30%, rgba(191, 230, 218, 0.74) 0%, transparent 72%),
+    radial-gradient(50% 50% at 80% 76%, rgba(246, 201, 176, 0.42) 0%, transparent 70%),
+    linear-gradient(160deg, #f4f8f6 0%, #faf7f2 100%);
+}
+
+[data-aura='peach-lilac'] {
+  --aura-bg:
+    radial-gradient(64% 64% at 22% 32%, rgba(246, 201, 176, 0.72) 0%, transparent 70%),
+    radial-gradient(56% 56% at 78% 68%, rgba(205, 191, 240, 0.54) 0%, transparent 72%),
+    linear-gradient(150deg, #fcf7f2 0%, #f6f2f9 100%);
+}
+
+[data-aura='mint-lilac'] {
+  --aura-bg:
+    radial-gradient(60% 60% at 72% 28%, rgba(191, 230, 218, 0.7) 0%, transparent 72%),
+    radial-gradient(58% 58% at 26% 74%, rgba(205, 191, 240, 0.52) 0%, transparent 72%),
+    linear-gradient(145deg, #f3f8f6 0%, #f6f3fa 100%);
+}
+
+[data-aura='mint-peach'] {
+  --aura-bg:
+    radial-gradient(62% 62% at 26% 72%, rgba(191, 230, 218, 0.74) 0%, transparent 72%),
+    radial-gradient(56% 56% at 78% 26%, rgba(246, 201, 176, 0.62) 0%, transparent 70%),
+    linear-gradient(160deg, #f6f9f7 0%, #fbf6f1 100%);
+}
+
+[data-aura='lilac-mint'] {
+  --aura-bg:
+    radial-gradient(58% 58% at 28% 26%, rgba(205, 191, 240, 0.56) 0%, transparent 72%),
+    radial-gradient(62% 62% at 76% 74%, rgba(191, 230, 218, 0.68) 0%, transparent 72%),
+    linear-gradient(150deg, #f7f4fb 0%, #f2f7f5 100%);
+}
+
+[data-aura='peach-ivory'] {
+  --aura-bg:
+    radial-gradient(68% 68% at 68% 34%, rgba(246, 201, 176, 0.66) 0%, transparent 74%),
+    radial-gradient(52% 52% at 22% 76%, rgba(191, 230, 218, 0.44) 0%, transparent 70%),
+    linear-gradient(155deg, #fcf9f4 0%, #f7f2eb 100%);
+}
+
+[data-aura='mint-teal'] {
+  --aura-bg:
+    radial-gradient(66% 66% at 32% 28%, rgba(191, 230, 218, 0.8) 0%, transparent 72%),
+    radial-gradient(52% 52% at 78% 78%, rgba(205, 191, 240, 0.42) 0%, transparent 72%),
+    linear-gradient(155deg, #eef5f2 0%, #f8f5f0 100%);
+}
+
+[data-aura='lilac-ivory'] {
+  --aura-bg:
+    radial-gradient(62% 62% at 68% 30%, rgba(205, 191, 240, 0.55) 0%, transparent 72%),
+    radial-gradient(54% 54% at 26% 76%, rgba(246, 201, 176, 0.48) 0%, transparent 70%),
+    linear-gradient(155deg, #faf8f4 0%, #f5f2f9 100%);
+}

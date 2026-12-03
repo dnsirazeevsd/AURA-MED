@@ -1,0 +1,192 @@
+---
+import ClinicPhoto from './ClinicPhoto.astro';
+import { getPhoto } from '../utils/photos';
+
+interface Props {
+  photoKey?: string;
+  auraPreset?: string;
+  monogram?: string;
+  codeLabel?: string;
+  caption?: string;
+  aspect?: 'portrait' | 'landscape' | 'wide' | 'square';
+  sizes?: string;
+  priority?: boolean;
+  transitionName?: string;
+  constrainNative?: boolean;
+  class?: string;
+}
+
+const {
+  photoKey,
+  auraPreset = 'peach-mint',
+  monogram,
+  codeLabel,
+  caption,
+  aspect = 'landscape',
+  sizes = '(max-width: 768px) 92vw, 480px',
+  priority = false,
+  transitionName,
+  constrainNative = true,
+  class: extraClass = '',
+} = Astro.props;
+
+const asset = getPhoto(photoKey);
+const maxStyle =
+  asset && constrainNative && asset.maxDisplayWidth < 1200
+    ? `max-width: ${asset.maxDisplayWidth}px;`
+    : undefined;
+---
+
+<div
+  class:list={['media-frame', 'aura-visual', `aura-visual--${aspect}`, extraClass]}
+  data-aura={auraPreset}
+  style={maxStyle}
+  transition:name={transitionName}
+>
+  {
+    asset ? (
+      <ClinicPhoto photoKey={asset.key} sizes={sizes} priority={priority} />
+    ) : (
+      <div class="aura-plate">
+        <div class="aura-plate__inner" aria-hidden="true">
+          <svg class="aura-plate__rings" viewBox="0 0 400 400" fill="none">
+            <circle
+              cx="200"
+              cy="200"
+              r="142"
+              stroke="currentColor"
+              stroke-opacity="0.12"
+              stroke-width="1"
+            />
+            <ellipse
+              cx="200"
+              cy="200"
+              rx="172"
+              ry="108"
+              transform="rotate(-24 200 200)"
+              stroke="currentColor"
+              stroke-opacity="0.1"
+              stroke-width="1"
+            />
+            <circle
+              cx="200"
+              cy="200"
+              r="76"
+              stroke="currentColor"
+              stroke-opacity="0.14"
+              stroke-width="1"
+            />
+          </svg>
+
+          {codeLabel && <span class="aura-plate__code tabular">{codeLabel}</span>}
+
+          {monogram ? (
+            <span class="aura-plate__monogram">{monogram}</span>
+          ) : (
+            <span class="aura-plate__orb" />
+          )}
+
+          {caption && <span class="aura-plate__caption">{caption}</span>}
+        </div>
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .aura-visual {
+    width: 100%;
+  }
+
+  .aura-visual--portrait {
+    aspect-ratio: 5 / 6;
+  }
+
+  .aura-visual--landscape {
+    aspect-ratio: 6 / 5;
+  }
+
+  .aura-visual--wide {
+    aspect-ratio: 16 / 10;
+  }
+
+  .aura-visual--square {
+    aspect-ratio: 1 / 1;
+  }
+
+  .aura-plate {
+    width: 100%;
+    height: 100%;
+    background: var(--aura-bg);
+    color: var(--teal);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .aura-plate__inner {
+    width: 100%;
+    height: 100%;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: transform 700ms var(--ease-out);
+  }
+
+  .aura-plate__rings {
+    position: absolute;
+    inset: 4%;
+    width: 92%;
+    height: 92%;
+    color: var(--teal);
+    pointer-events: none;
+  }
+
+  .aura-plate__code {
+    position: absolute;
+    top: 1.25rem;
+    left: 1.35rem;
+    font-size: 0.76rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .aura-plate__monogram {
+    font-family: var(--font-display);
+    font-size: clamp(2.8rem, 4.5vw, 4.1rem);
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    color: var(--teal);
+    line-height: 1;
+    position: relative;
+    z-index: 1;
+  }
+
+  .aura-plate__orb {
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    border: 1px solid rgba(15, 76, 74, 0.22);
+    background: radial-gradient(
+      circle at 35% 35%,
+      rgba(255, 253, 250, 0.9) 0%,
+      rgba(255, 253, 250, 0.15) 72%
+    );
+    position: relative;
+    z-index: 1;
+  }
+
+  .aura-plate__caption {
+    position: absolute;
+    bottom: 1.2rem;
+    left: 1.35rem;
+    right: 1.35rem;
+    font-size: 0.78rem;
+    color: var(--ink-secondary);
+    letter-spacing: 0.02em;
+    line-height: 1.35;
+  }
+</style>

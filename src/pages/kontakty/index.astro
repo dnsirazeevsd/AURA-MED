@@ -1,0 +1,445 @@
+---
+import BookingBand from '../../components/BookingBand.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { siteConfig, withBase } from '../../config/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { typograf } from '../../utils/format';
+---
+
+<BaseLayout
+  title="Контакты и схема проезда"
+  description="Адрес, часы работы, телефон и форма обратной связи клиники AURA MED в Санкт-Петербурге."
+>
+  <section class="section contacts-page" aria-labelledby="contacts-heading">
+    <div class="container">
+      <Breadcrumbs items={[{ label: 'Контакты' }]} />
+
+      <div class="contacts-head">
+        <div>
+          <p class="eyebrow">{siteConfig.contacts.city}</p>
+          <h1 id="contacts-heading" class="heading-1">
+            Контакты и <em>маршрут до клиники</em>
+          </h1>
+        </div>
+        <p class="lead">
+          {
+            typograf(
+              'Клиника расположена на первом этаже исторического здания с выходом в тихий внутренний сад. Приём ведётся по предварительной записи.'
+            )
+          }
+        </p>
+      </div>
+
+      <div class="contacts-grid">
+        <div class="contacts-info">
+          <dl class="contacts-dl">
+            <div class="contacts-dl__item">
+              <dt>Адрес</dt>
+              <dd>{siteConfig.contacts.addressLine}</dd>
+            </div>
+            <div class="contacts-dl__item">
+              <dt>Телефон ресепшен</dt>
+              <dd>
+                <a href={siteConfig.contacts.phoneHref} class="contacts-dl__phone tabular">
+                  {siteConfig.contacts.phoneFormatted}
+                </a>
+              </dd>
+            </div>
+            <div class="contacts-dl__item">
+              <dt>Электронная почта</dt>
+              <dd>
+                <a href={siteConfig.contacts.emailHref}>{siteConfig.contacts.email}</a>
+              </dd>
+            </div>
+            <div class="contacts-dl__item">
+              <dt>Режим работы</dt>
+              <dd>{siteConfig.hours.display}</dd>
+            </div>
+            <div class="contacts-dl__item">
+              <dt>Как зайти</dt>
+              <dd>{typograf(siteConfig.contacts.entranceNote)}</dd>
+            </div>
+            <div class="contacts-dl__item">
+              <dt>Парковка</dt>
+              <dd>{typograf(siteConfig.contacts.parkingNote)}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Architectural schematic map placeholder (zero third-party map embeds) -->
+        <figure class="map-placeholder" aria-label="Схематичный план расположения клиники">
+          <svg
+            viewBox="0 0 680 440"
+            class="map-placeholder__svg"
+            role="img"
+            aria-labelledby="map-svg-title"
+          >
+            <title id="map-svg-title">
+              Схема прохода к входу AURA MED со стороны Примерной набережной
+            </title>
+            <rect width="680" height="440" fill="#EFEAE1" />
+            <!-- Water embankment -->
+            <path d="M0 0 H680 V96 Q340 116 0 92 Z" fill="#DDE8E2" />
+            <text x="36" y="54" font-family="sans-serif" font-size="13" fill="#4B5E5B" letter-spacing="2">
+              АКВАТОРИЯ НАБЕРЕЖНОЙ
+            </text>
+
+            <!-- Street -->
+            <path d="M0 108 Q340 130 680 112 L680 156 Q340 174 0 152 Z" fill="#FFFDFA" />
+            <text x="36" y="138" font-family="sans-serif" font-size="13" fill="#364745">
+              Примерная набережная
+            </text>
+
+            <!-- Side lane -->
+            <rect x="218" y="150" width="44" height="290" fill="#FFFDFA" />
+
+            <!-- Courtyard blocks -->
+            <rect x="36" y="186" width="154" height="214" rx="18" fill="#E4DDD2" />
+            <rect x="292" y="186" width="352" height="214" rx="22" fill="#E4DDD2" />
+            <rect x="326" y="218" width="284" height="150" rx="16" fill="#E9F0EC" />
+
+            <!-- Pedestrian dashed route -->
+            <path
+              d="M240 144 V292 H380"
+              stroke="#0F4C4A"
+              stroke-width="2.5"
+              stroke-dasharray="6 6"
+              fill="none"
+            />
+
+            <!-- Clinic pin -->
+            <circle cx="412" cy="292" r="28" fill="#F6C9B0" fill-opacity="0.65" />
+            <circle cx="412" cy="292" r="11" fill="#0F4C4A" />
+            <circle cx="412" cy="292" r="4" fill="#FFFDFA" />
+            <text
+              x="434"
+              y="289"
+              font-family="serif"
+              font-size="20"
+              font-weight="600"
+              fill="#14201F"
+            >
+              AURA MED
+            </text>
+            <text x="434" y="310" font-family="sans-serif" font-size="12" fill="#4B5E5B">
+              д. 0, корп. 1 · Садовый двор
+            </text>
+          </svg>
+          <figcaption class="map-placeholder__caption">
+            Схема ориентиров: поворот в арку между домами с Примерной набережной во внутренний сад.
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT FORM SECTION -->
+  <section
+    class="section section--surface"
+    data-contact-root
+    data-endpoint={siteConfig.formEndpoint}
+    aria-labelledby="feedback-heading"
+  >
+    <div class="container contact-form-layout">
+      <div>
+        <p class="eyebrow">Обратная связь</p>
+        <h2 id="feedback-heading" class="heading-2">
+          Напишите <em>администратору</em>
+        </h2>
+        <p class="lead contact-form-lead">
+          {
+            typograf(
+              'Задайте организационный вопрос о подготовке к приёму, документах или оформлении именного сертификата.'
+            )
+          }
+        </p>
+      </div>
+
+      <div class="contact-card">
+        <form class="contact-form" data-contact-form novalidate>
+          <!-- Honeypot -->
+          <div class="hp-trap" aria-hidden="true">
+            <label for="contact-hp-url">Веб-сайт</label>
+            <input
+              id="contact-hp-url"
+              type="text"
+              name="website_url"
+              tabindex="-1"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="field">
+            <label for="cf-name" class="field__label">Ваше имя *</label>
+            <input
+              id="cf-name"
+              name="name"
+              type="text"
+              class="field__input"
+              placeholder="Екатерина"
+              autocomplete="name"
+              required
+              aria-describedby="cf-err-name"
+            />
+            <span id="cf-err-name" class="field__error" data-contact-err="name"></span>
+          </div>
+
+          <div class="field">
+            <label for="cf-contact" class="field__label">Телефон или электронная почта *</label>
+            <input
+              id="cf-contact"
+              name="contact"
+              type="text"
+              class="field__input"
+              placeholder="+7 (900) 000-00-00 или mail@example.com"
+              required
+              aria-describedby="cf-err-contact"
+            />
+            <span id="cf-err-contact" class="field__error" data-contact-err="contact"></span>
+          </div>
+
+          <div class="field">
+            <label for="cf-topic" class="field__label">Тема обращения</label>
+            <select id="cf-topic" name="topic" class="field__select">
+              <option value="Вопрос перед приёмом">Вопрос перед приёмом</option>
+              <option value="Подготовка к чекапу или анализам">
+                Подготовка к чекапу или анализам
+              </option>
+              <option value="Именной сертификат заботы">Именной сертификат заботы</option>
+              <option value="Другой организационный вопрос">Другой организационный вопрос</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="cf-message" class="field__label">Сообщение *</label>
+            <textarea
+              id="cf-message"
+              name="message"
+              class="field__textarea"
+              placeholder="Опишите ваш вопрос…"
+              required
+              aria-describedby="cf-err-message"></textarea>
+            <span id="cf-err-message" class="field__error" data-contact-err="message"></span>
+          </div>
+
+          <div class="field">
+            <label class="contact-consent">
+              <input
+                type="checkbox"
+                name="consent"
+                required
+                aria-describedby="cf-err-consent"
+              />
+              <span>
+                Соглашаюсь с
+                <a href={withBase('/politika-konfidencialnosti/')}>
+                  политикой конфиденциальности
+                </a>
+              </span>
+            </label>
+            <span id="cf-err-consent" class="field__error" data-contact-err="consent"></span>
+          </div>
+
+          <button type="submit" class="btn btn--primary" data-contact-submit>
+            {siteConfig.formEndpoint ? 'Отправить обращение' : 'Подготовить обращение'}
+          </button>
+        </form>
+
+        <div class="contact-result" data-contact-result hidden>
+          <h3 class="heading-3 contact-result__title" tabindex="-1" data-contact-res-title>
+            Текст обращения подготовлен
+          </h3>
+          <p class="contact-result__desc" data-contact-res-desc></p>
+          <pre class="contact-result__pre" data-contact-res-summary></pre>
+
+          <div class="contact-result__actions">
+            <a href={siteConfig.contacts.phoneHref} class="btn btn--primary btn--sm tabular">
+              Позвонить:&nbsp;{siteConfig.contacts.phoneFormatted}
+            </a>
+            <button type="button" class="btn btn--outline btn--sm" data-contact-copy>
+              Скопировать текст
+            </button>
+            <a href={siteConfig.contacts.emailHref} class="btn btn--outline btn--sm">
+              Написать на почту
+            </a>
+            <button type="button" class="contact-result__back" data-contact-back>
+              Редактировать
+            </button>
+          </div>
+          <p class="contact-result__status" aria-live="polite" data-contact-copy-status></p>
+        </div>
+      </div>
+    </div>
+
+    <script src="../../scripts/contact.ts"></script>
+  </section>
+
+  <BookingBand />
+</BaseLayout>
+
+<style>
+  .contacts-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2rem;
+    align-items: end;
+    margin-bottom: 2.75rem;
+  }
+
+  .contacts-grid {
+    display: grid;
+    grid-template-columns: minmax(280px, 0.9fr) minmax(0, 1.25fr);
+    gap: clamp(2rem, 4.5vw, 3.75rem);
+    align-items: start;
+  }
+
+  .contacts-dl {
+    margin: 0;
+    border-top: 1px solid var(--hairline-strong);
+  }
+
+  .contacts-dl__item {
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .contacts-dl dt {
+    font-size: 0.76rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 0.25rem;
+  }
+
+  .contacts-dl dd {
+    margin: 0;
+    color: var(--ink);
+    font-size: 0.98rem;
+  }
+
+  .contacts-dl__phone {
+    font-family: var(--font-display);
+    font-size: 1.55rem;
+    text-decoration: none;
+  }
+
+  .map-placeholder {
+    margin: 0;
+    border-radius: var(--radius-frame);
+    overflow: hidden;
+    border: 1px solid var(--hairline-strong);
+    background-color: var(--bg-surface);
+  }
+
+  .map-placeholder__svg {
+    width: 100%;
+    height: auto;
+  }
+
+  .map-placeholder__caption {
+    padding: 0.95rem 1.25rem;
+    font-size: 0.84rem;
+    color: var(--ink-muted);
+    border-top: 1px solid var(--hairline);
+  }
+
+  /* Form layout */
+  .contact-form-layout {
+    display: grid;
+    grid-template-columns: minmax(260px, 0.85fr) minmax(0, 1.25fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+
+  .contact-form-lead {
+    margin-top: 1rem;
+  }
+
+  .contact-card {
+    background-color: var(--bg-canvas);
+    border: 1px solid var(--hairline-strong);
+    border-radius: var(--radius-frame);
+    padding: clamp(1.35rem, 3vw, 2.25rem);
+  }
+
+  .contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.05rem;
+  }
+
+  .contact-form[hidden],
+  .contact-result[hidden] {
+    display: none;
+  }
+
+  .contact-consent {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    font-size: 0.88rem;
+    color: var(--ink-secondary);
+    cursor: pointer;
+  }
+
+  .contact-consent input {
+    margin-top: 0.25rem;
+    accent-color: var(--teal);
+  }
+
+  .contact-result__title {
+    margin-bottom: 0.55rem;
+    outline: none;
+  }
+
+  .contact-result__desc {
+    margin: 0 0 1rem;
+    color: var(--ink-secondary);
+    font-size: 0.94rem;
+  }
+
+  .contact-result__pre {
+    margin: 0 0 1.35rem;
+    padding: 1rem 1.15rem;
+    border-radius: 14px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--hairline);
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-family: var(--font-sans);
+    font-size: 0.88rem;
+    line-height: 1.55;
+  }
+
+  .contact-result__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .contact-result__back {
+    background: none;
+    border: 0;
+    padding: 0.45rem 0.65rem;
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .contact-result__status {
+    margin: 0.8rem 0 0;
+    font-size: 0.86rem;
+    color: var(--teal);
+    font-weight: 500;
+  }
+
+  @media (max-width: 920px) {
+    .contacts-head,
+    .contacts-grid,
+    .contact-form-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
