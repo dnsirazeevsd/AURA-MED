@@ -3,7 +3,7 @@ import { render } from 'astro:content';
 import AuraVisual from '../../components/AuraVisual.astro';
 import BookingBand from '../../components/BookingBand.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
-import { siteConfig, toAbsoluteUrl } from '../../config/site';
+import { siteConfig, toAbsoluteUrl, withBase } from '../../config/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import {
   articleUrl,
@@ -13,6 +13,7 @@ import {
   serviceUrl,
 } from '../../utils/data';
 import { formatDateRu, typograf } from '../../utils/format';
+import { resolveArticlePhoto } from '../../utils/photos';
 
 export async function getStaticPaths() {
   const { articles } = await getSiteData();
@@ -29,6 +30,7 @@ const { articles, doctors, services, getPrice } = await getSiteData();
 const author = doctors.find((d) => d.id === article.data.authorSlug);
 const relatedService = services.find((s) => s.id === article.data.relatedServiceSlug);
 const relatedArticles = articles.filter((a) => a.id !== article.id).slice(0, 2);
+const coverPhoto = resolveArticlePhoto(article.id);
 
 const articleSchema = {
   '@context': 'https://schema.org',
@@ -62,7 +64,7 @@ const articleSchema = {
   pageDoctor={author?.id}
   extraSchema={articleSchema}
 >
-  <article class="section article-page">
+  <article class="section essay-page">
     <div class="container">
       <Breadcrumbs
         items={[
@@ -71,39 +73,53 @@ const articleSchema = {
         ]}
       />
 
-      <header class="article-header">
-        <div class="article-header__meta">
-          <span class="article-header__cat">{article.data.category}</span>
+      <!-- Editorial Essay Masthead -->
+      <header class="essay-header">
+        <div class="essay-header__meta">
+          <span class="essay-header__cat">{article.data.category}</span>
+          <span>·</span>
           <time class="tabular" datetime={article.data.publishedAt}>
             {formatDateRu(article.data.publishedAt)}
           </time>
+          <span>·</span>
           <span>{article.data.readingTime}</span>
         </div>
 
-        <h1 class="heading-1 article-header__title">{typograf(article.data.title)}</h1>
-        <p class="lead article-header__lead">{typograf(article.data.excerpt)}</p>
+        <h1 class="heading-1 essay-header__title">{typograf(article.data.title)}</h1>
+        <p class="lead essay-header__lead">{typograf(article.data.excerpt)}</p>
+
+        {
+          author && (
+            <p class="essay-header__byline">
+              <span>Материал подготовил(а):</span>{' '}
+              <a href={doctorUrl(author.id)}>{author.data.name}</a>, {author.data.role.toLowerCase()}
+            </p>
+          )
+        }
       </header>
 
-      <div class="article-layout">
-        <div class="article-main">
-          <div class="article-cover">
-            <AuraVisual
-              auraPreset={article.data.auraPreset}
-              codeLabel={article.data.category}
-              caption={article.data.readingTime}
-              aspect="wide"
-            />
-          </div>
+      <!-- Wide Editorial Plate -->
+      <div class="essay-cover">
+        <AuraVisual
+          photoKey={coverPhoto}
+          aspect="wide"
+          sizes="(max-width: 960px) 94vw, 1120px"
+          priority={true}
+        />
+      </div>
 
-          <div class="prose article-prose">
+      <!-- Two-Column Magazine Spread -->
+      <div class="essay-layout">
+        <div class="essay-main">
+          <div class="prose prose--editorial">
             <Content />
           </div>
 
-          <div class="article-disclaimer" role="note">
+          <div class="essay-colophon" role="note">
             <p>
               {
                 typograf(
-                  'Материал подготовлен в ознакомительных образовательных целях и не заменяет очную консультацию врача.'
+                  'Материал подготовлен врачами клиники в образовательных целях и не заменяет очную медицинскую консультацию.'
                 )
               }
             </p>
@@ -111,33 +127,32 @@ const articleSchema = {
           </div>
         </div>
 
-        <aside class="article-sidebar" aria-label="Автор и профильная услуга">
+        <aside class="essay-margin" aria-label="Автор и профильный протокол">
           {
             author && (
-              <div class="sidebar-card">
-                <p class="eyebrow">Автор материала</p>
-                <div class="sidebar-author">
-                  <div class="sidebar-author__avatar">
+              <div class="margin-sheet">
+                <p class="margin-sheet__kicker">Автор очерка</p>
+                <div class="margin-author">
+                  <a href={doctorUrl(author.id)} class="margin-author__portrait">
                     <AuraVisual
                       photoKey={author.data.photoKey}
-                      auraPreset={author.data.auraPreset}
                       monogram={author.data.initials}
-                      aspect="square"
+                      aspect="portrait"
                       sizes="96px"
                     />
-                  </div>
+                  </a>
                   <div>
-                    <h2 class="sidebar-author__name">
+                    <h2 class="margin-author__name">
                       <a href={doctorUrl(author.id)}>{author.data.name}</a>
                     </h2>
-                    <p class="sidebar-author__role">{author.data.role}</p>
+                    <p class="margin-author__role">{author.data.role}</p>
                   </div>
                 </div>
                 <a
                   href={bookingUrl({ direction: author.data.direction, doctor: author.id })}
-                  class="btn btn--outline btn--sm sidebar-card__btn"
+                  class="btn btn--outline btn--sm margin-sheet__btn"
                 >
-                  Записаться к автору
+                  Записаться к врачу
                 </a>
               </div>
             )
@@ -145,21 +160,22 @@ const articleSchema = {
 
           {
             relatedService && (
-              <div class="sidebar-card sidebar-card--sage">
-                <p class="eyebrow">Профильная услуга</p>
-                <h2 class="heading-3 sidebar-srv__title">
+              <div class="margin-sheet margin-sheet--sand">
+                <p class="margin-sheet__kicker">Связанный протокол</p>
+                <h2 class="heading-3 margin-srv__title">
                   <a href={serviceUrl(relatedService.data.category, relatedService.id)}>
                     {typograf(relatedService.data.title)}
                   </a>
                 </h2>
-                <p class="sidebar-srv__meta tabular">
+                <p class="margin-srv__meta tabular">
                   {relatedService.data.duration} · {getPrice(relatedService.data.priceId).formatted}
                 </p>
                 <a
                   href={serviceUrl(relatedService.data.category, relatedService.id)}
-                  class="sidebar-srv__link"
+                  class="link-editorial"
                 >
-                  Описание услуги →
+                  <span>Описание протокола</span>
+                  <span aria-hidden="true">→</span>
                 </a>
               </div>
             )
@@ -169,22 +185,45 @@ const articleSchema = {
     </div>
   </article>
 
-  <section class="section section--surface" aria-labelledby="related-posts-heading">
+  <!-- FURTHER READING -->
+  <section class="section section--paper" aria-labelledby="related-posts-heading">
     <div class="container">
-      <h2 id="related-posts-heading" class="heading-2 related-posts__title">
-        Читайте также <em>в журнале</em>
-      </h2>
+      <div class="related-posts__head">
+        <div>
+          <p class="eyebrow">Продолжение чтения</p>
+          <h2 id="related-posts-heading" class="heading-2">
+            Другие материалы журнала
+          </h2>
+        </div>
+        <a href={withBase('/blog/')} class="link-editorial">
+          <span>Все статьи</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
       <div class="related-posts__grid">
         {
           relatedArticles.map((rel) => (
-            <article class="related-post-card">
-              <span class="related-post-card__meta tabular">
-                {rel.data.category} · {formatDateRu(rel.data.publishedAt)}
+            <article class="related-post interactive-lift">
+              <a
+                href={articleUrl(rel.id)}
+                class="related-post__media"
+                tabindex="-1"
+                aria-hidden="true"
+              >
+                <AuraVisual
+                  photoKey={resolveArticlePhoto(rel.id)}
+                  aspect="wide"
+                  sizes="(max-width: 768px) 92vw, 480px"
+                />
+              </a>
+              <span class="related-post__meta tabular">
+                {rel.data.category} · {formatDateRu(rel.data.publishedAt)} · {rel.data.readingTime}
               </span>
-              <h3 class="heading-3">
+              <h3 class="heading-3 related-post__title">
                 <a href={articleUrl(rel.id)}>{typograf(rel.data.title)}</a>
               </h3>
-              <p>{typograf(rel.data.excerpt)}</p>
+              <p class="related-post__excerpt">{typograf(rel.data.excerpt)}</p>
             </article>
           ))
         }
@@ -196,55 +235,81 @@ const articleSchema = {
 </BaseLayout>
 
 <style>
-  .article-header {
-    max-width: 48rem;
-    margin-bottom: 2.5rem;
+  .essay-header {
+    max-width: 52rem;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
   }
 
-  .article-header__meta {
+  .essay-header__meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem 1.1rem;
-    font-size: 0.82rem;
+    align-items: baseline;
+    gap: 0.45rem 0.7rem;
+    font-size: 0.74rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
     color: var(--ink-muted);
-    margin-bottom: 0.85rem;
+    margin-bottom: 1rem;
   }
 
-  .article-header__cat {
-    color: var(--teal);
+  .essay-header__cat {
+    color: var(--olive);
     font-weight: 500;
   }
 
-  .article-header__title {
-    margin-bottom: 1.1rem;
+  .essay-header__title {
+    margin-bottom: 1.15rem;
   }
 
-  .article-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 340px;
-    gap: clamp(2rem, 5vw, 4.5rem);
-    align-items: start;
+  .essay-header__lead {
+    margin-bottom: 1.35rem;
   }
 
-  .article-cover {
-    max-width: 66ch;
-    margin-bottom: 2.25rem;
-  }
-
-  .article-disclaimer {
-    max-width: 66ch;
-    margin-top: 2.5rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--hairline-strong);
+  .essay-header__byline {
+    margin: 0;
+    padding-top: 1rem;
+    border-top: 1px solid var(--hairline);
     font-size: 0.88rem;
     color: var(--ink-muted);
   }
 
-  .article-disclaimer p {
-    margin: 0 0 0.5rem;
+  .essay-header__byline a {
+    color: var(--ink);
+    font-weight: 450;
   }
 
-  .article-sidebar {
+  .essay-cover {
+    max-width: 68rem;
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .essay-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 330px;
+    gap: clamp(2.5rem, 5vw, 4.75rem);
+    align-items: start;
+  }
+
+  .essay-colophon {
+    max-width: 64ch;
+    margin-top: 3rem;
+    padding: 1.35rem 1.5rem;
+    background-color: var(--bg-sand);
+    border-left: 2px solid var(--bronze);
+    font-size: 0.88rem;
+    color: var(--ink-secondary);
+  }
+
+  .essay-colophon p {
+    margin: 0 0 0.55rem;
+  }
+
+  .essay-colophon p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Margin column */
+  .essay-margin {
     position: sticky;
     top: calc(var(--header-height) + 24px);
     display: flex;
@@ -252,107 +317,128 @@ const articleSchema = {
     gap: 1.25rem;
   }
 
-  .sidebar-card {
+  .margin-sheet {
     padding: 1.5rem;
-    border-radius: var(--radius-card);
-    background-color: var(--bg-surface);
-    border: 1px solid var(--hairline);
+    background-color: var(--bg-paper);
+    border: 1px solid var(--hairline-strong);
   }
 
-  .sidebar-card--sage {
-    background-color: var(--bg-sage-soft);
+  .margin-sheet--sand {
+    background-color: var(--bg-sand);
   }
 
-  .sidebar-author {
+  .margin-sheet__kicker {
+    margin: 0 0 1rem;
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--olive);
+  }
+
+  .margin-author {
     display: grid;
     grid-template-columns: 72px minmax(0, 1fr);
-    gap: 0.9rem;
+    gap: 1rem;
     align-items: center;
-    margin-bottom: 1.15rem;
+    margin-bottom: 1.25rem;
   }
 
-  .sidebar-author__name {
+  .margin-author__portrait {
+    display: block;
+    width: 72px;
+  }
+
+  .margin-author__name {
     font-family: var(--font-display);
     font-size: 1.35rem;
     line-height: 1.15;
     margin: 0 0 0.25rem;
   }
 
-  .sidebar-author__name a {
+  .margin-author__name a {
     text-decoration: none;
   }
 
-  .sidebar-author__role {
+  .margin-author__role {
     margin: 0;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     color: var(--ink-muted);
+    line-height: 1.4;
   }
 
-  .sidebar-card__btn {
+  .margin-sheet__btn {
     width: 100%;
   }
 
-  .sidebar-srv__title {
+  .margin-srv__title {
     margin-bottom: 0.45rem;
   }
 
-  .sidebar-srv__title a {
+  .margin-srv__title a {
     text-decoration: none;
   }
 
-  .sidebar-srv__meta {
-    margin: 0 0 0.9rem;
-    font-size: 0.88rem;
-    color: var(--teal);
+  .margin-srv__meta {
+    margin: 0 0 1.1rem;
+    font-size: 0.85rem;
+    color: var(--olive);
     font-weight: 500;
   }
 
-  .sidebar-srv__link {
-    font-size: 0.86rem;
-    font-weight: 500;
-  }
-
-  .related-posts__title {
-    margin-bottom: 2rem;
+  /* Related posts */
+  .related-posts__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1.5rem;
+    margin-bottom: 2.25rem;
+    border-bottom: 1px solid var(--hairline-strong);
   }
 
   .related-posts__grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.5rem;
+    gap: 2.5rem;
   }
 
-  .related-post-card {
-    padding: 1.6rem;
-    border-radius: var(--radius-card);
-    background-color: var(--bg-canvas);
-    border: 1px solid var(--hairline);
-  }
-
-  .related-post-card__meta {
+  .related-post__media {
     display: block;
-    font-size: 0.78rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .related-post__meta {
+    display: block;
+    font-size: 0.73rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--ink-muted);
     margin-bottom: 0.5rem;
   }
 
-  .related-post-card h3 a {
+  .related-post__title {
+    margin-bottom: 0.55rem;
+  }
+
+  .related-post__title a {
     text-decoration: none;
   }
 
-  .related-post-card p {
-    margin: 0.65rem 0 0;
+  .related-post__excerpt {
+    margin: 0;
     font-size: 0.92rem;
     color: var(--ink-secondary);
   }
 
   @media (max-width: 960px) {
-    .article-layout,
+    .essay-layout,
     .related-posts__grid {
       grid-template-columns: 1fr;
     }
 
-    .article-sidebar {
+    .essay-margin {
       position: static;
     }
   }

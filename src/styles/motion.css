@@ -1,57 +1,29 @@
-/* Signature Aura Halo breathing (transform & opacity only) */
-.aura-halo {
-  position: absolute;
-  pointer-events: none;
-  z-index: 0;
-  border-radius: 50%;
-  filter: blur(46px);
-  opacity: 0.78;
-  will-change: transform, opacity;
-  background:
-    radial-gradient(circle at 32% 34%, var(--aura-peach) 0%, transparent 62%),
-    radial-gradient(circle at 70% 36%, var(--aura-lilac) 0%, transparent 60%),
-    radial-gradient(circle at 52% 72%, var(--aura-mint) 0%, transparent 64%);
-  animation: auraBreathe 13s var(--ease-out) infinite alternate;
-}
+/* Subtle Editorial Motion — Restrained, Architectural, Zero Glows */
 
-@keyframes auraBreathe {
-  0% {
-    transform: translate3d(0, 0, 0) scale(0.96);
-    opacity: 0.68;
-  }
-  100% {
-    transform: translate3d(10px, -12px, 0) scale(1.06);
-    opacity: 0.88;
-  }
-}
-
-/* Hover lift & subtle zoom inside frames */
 @media (hover: hover) and (pointer: fine) {
   .interactive-lift {
-    transition: transform var(--dur-med) var(--ease-out);
-  }
-
-  .interactive-lift:hover {
-    transform: translate3d(0, -4px, 0);
+    transition:
+      transform var(--dur-med) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out);
   }
 
   .interactive-lift:hover .photo-grade,
   a:hover .photo-grade {
-    transform: scale(1.048);
+    transform: scale(1.036);
   }
 
-  .interactive-lift:hover .aura-plate__inner,
-  a:hover .aura-plate__inner {
-    transform: scale(1.032);
+  .interactive-lift:hover .monograph-plate__inner,
+  a:hover .monograph-plate__inner {
+    border-color: rgba(25, 24, 22, 0.28);
   }
 }
 
-/* Hero line & photo mask entrance (strictly progressive: visible when JS is off) */
+/* Hero typographic & architectural entrance (strictly progressive: visible when JS is off) */
 .hero-mask-line {
   display: block;
   overflow: hidden;
-  padding-bottom: 0.06em;
-  margin-bottom: -0.06em;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
 }
 
 .hero-mask-line__inner {
@@ -59,18 +31,18 @@
 }
 
 html.js-ready .hero-mask-line__inner {
-  animation: maskLineRise 920ms var(--ease-out) both;
+  animation: maskLineRise 880ms var(--ease-out) both;
   animation-delay: var(--line-delay, 0ms);
 }
 
 html.js-ready .hero-photo-reveal {
-  animation: heroPhotoMask 1080ms var(--ease-out) 120ms both;
+  animation: heroPhotoMask 1040ms var(--ease-out) 100ms both;
 }
 
 @keyframes maskLineRise {
   from {
     opacity: 0;
-    transform: translate3d(0, 102%, 0);
+    transform: translate3d(0, 96%, 0);
   }
   to {
     opacity: 1;
@@ -81,41 +53,21 @@ html.js-ready .hero-photo-reveal {
 @keyframes heroPhotoMask {
   from {
     opacity: 0;
-    transform: translate3d(0, 22px, 0) scale(0.985);
+    transform: translate3d(0, 16px, 0);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0, 0, 0);
   }
 }
 
-/* Scroll-linked animations via CSS animation-timeline under @supports, with IO fallback */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .scroll-drift-media {
-      animation: gentleMediaDrift linear both;
-      animation-timeline: view();
-      animation-range: entry 0% exit 100%;
-    }
-  }
-}
-
-@keyframes gentleMediaDrift {
-  from {
-    transform: translate3d(0, 14px, 0);
-  }
-  to {
-    transform: translate3d(0, -14px, 0);
-  }
-}
-
-/* Section reveal: IO fallback + scroll-driven support */
+/* Section reveal via IntersectionObserver */
 html.js-ready [data-reveal] {
   opacity: 0;
-  transform: translate3d(0, 20px, 0);
+  transform: translate3d(0, 16px, 0);
   transition:
-    opacity 700ms var(--ease-out),
-    transform 700ms var(--ease-out);
+    opacity 680ms var(--ease-out),
+    transform 680ms var(--ease-out);
 }
 
 html.js-ready [data-reveal].is-visible {
@@ -129,8 +81,8 @@ html.js-ready [data-reveal].is-visible {
   top: 0;
   left: 0;
   right: 0;
-  height: 3px;
-  z-index: 120;
+  height: 2px;
+  z-index: 130;
   background: transparent;
   pointer-events: none;
 }
@@ -138,7 +90,7 @@ html.js-ready [data-reveal].is-visible {
 .reading-progress__bar {
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, var(--teal) 0%, #2a7874 60%, var(--aura-peach) 100%);
+  background-color: var(--olive);
   transform-origin: left center;
   transform: scaleX(var(--read-progress, 0));
 }
@@ -164,11 +116,11 @@ html.js-ready [data-reveal].is-visible {
 /* View Transition polish */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 340ms;
+  animation-duration: 300ms;
   animation-timing-function: var(--ease-out);
 }
 
-/* Strict reduced-motion override: stop ALL movement */
+/* Strict reduced-motion override */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -179,18 +131,13 @@ html.js-ready [data-reveal].is-visible {
     scroll-behavior: auto !important;
   }
 
-  .aura-halo {
-    animation: none !important;
-    transform: none !important;
-  }
-
   html.js-ready [data-reveal] {
     opacity: 1 !important;
     transform: none !important;
   }
 
   .photo-grade {
-    transform: scale(1.018) !important;
+    transform: scale(1.008) !important;
   }
 
   ::view-transition-group(*),

@@ -1,5 +1,4 @@
 ---
-import BookingBand from '../../components/BookingBand.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import { siteConfig } from '../../config/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -7,63 +6,174 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
 <BaseLayout
   title="Политика конфиденциальности"
-  description="Порядок обработки технических и контактных данных на сайте AURA MED."
+  description="Порядок обработки персональных данных и использования технических файлов в веб-ресурсе клиники AURA MED."
 >
-  <section class="section">
+  <section class="section legal-page" aria-labelledby="policy-heading">
     <div class="container">
       <Breadcrumbs items={[{ label: 'Политика конфиденциальности' }]} />
 
-      <header class="legal-head">
-        <p class="eyebrow">Правовая информация</p>
-        <h1 class="heading-1">Политика <em>конфиденциальности</em></h1>
-      </header>
-
-      <div class="prose">
-        <p>
-          Настоящий документ описывает порядок обращения с техническими и контактными сведениями
-          посетителей веб-сайта <strong>{siteConfig.brand.name}</strong> ({siteConfig.siteUrl}).
+      <div class="legal-head">
+        <div>
+          <p class="eyebrow">Правовая информация · AURA MED</p>
+          <h1 id="policy-heading" class="heading-1">
+            Политика в отношении обработки персональных данных
+          </h1>
+        </div>
+        <p class="legal-meta">
+          Оператор: {siteConfig.brand.name} ({siteConfig.brand.conceptNotice}) · Контакт по вопросам
+          данных: <a href={siteConfig.contacts.emailHref}>{siteConfig.contacts.email}</a>
         </p>
+      </div>
 
-        <h2>1. Какие данные могут указываться в формах</h2>
-        <p>
-          На страницах записи на приём и обратной связи предусмотрены поля для ввода имени,
-          контактного телефона, адреса электронной почты и текстового комментария. Если в среде
-          развёртывания не задан внешний адрес обработчика форм (<code>PUBLIC_FORM_ENDPOINT</code>),
-          введённые сведения остаются исключительно в браузере пользователя и формируют локальную
-          сводку для самостоятельного копирования.
-        </p>
+      <div class="legal-layout">
+        <aside class="legal-toc" aria-label="Разделы документа">
+          <ol class="legal-toc__list">
+            <li><a href="#sec-1"><span>01</span> Общие положения</a></li>
+            <li><a href="#sec-2"><span>02</span> Категории данных</a></li>
+            <li><a href="#sec-3"><span>03</span> Цели обработки</a></li>
+            <li><a href="#sec-4"><span>04</span> Порядок хранения</a></li>
+            <li><a href="#sec-5"><span>05</span> Локальное хранилище</a></li>
+            <li><a href="#sec-6"><span>06</span> Права пользователя</a></li>
+          </ol>
+        </aside>
 
-        <h2>2. Использование при подключённом обработчике</h2>
-        <p>
-          При подключении владельцем сайта собственного серверного обработчика передаваемые через
-          форму сведения направляются по защищённому протоколу HTTPS в формате JSON исключительно
-          для обратной связи по запросу пользователя и согласования времени визита. Сторонние
-          рекламные пиксели, трекеры и системы поведенческой аналитики на сайте не используются.
-        </p>
+        <div class="prose legal-prose">
+          <h2 id="sec-1">1. Общие положения</h2>
+          <p>
+            Настоящая Политика конфиденциальности определяет порядок обработки и защиты информации о
+            физических лицах (далее — Пользователи), пользующихся информационным сайтом клиники{' '}
+            {siteConfig.brand.name} ({siteConfig.contacts.addressLine}).
+          </p>
+          <p>
+            Отправляя обращение через формы обратной связи или предварительной записи, Пользователь
+            выражает согласие с условиями настоящей Политики. В случае несогласия с этими условиями
+            Пользователь вправе воздержаться от заполнения веб-форм и связаться с клиникой по
+            телефону <a href={siteConfig.contacts.phoneHref}>{siteConfig.contacts.phoneFormatted}</a>.
+          </p>
 
-        <h2>3. Технические файлы cookie и локальное хранилище</h2>
-        <p>
-          Сайт использует минимальный объём технического хранилища браузера
-          (<code>localStorage</code> и <code>sessionStorage</code>) только для двух сервисных задач:
-          запоминания факта закрытия уведомления о cookie и временного сохранения выбранного
-          раздела при переходе к форме записи в рамках текущей вкладки.
-        </p>
+          <h2 id="sec-2">2. Состав обрабатываемых данных</h2>
+          <p>
+            Сайт собирает только минимальный объём сведений, добровольно предоставляемых
+            Пользователем для связи с администратором:
+          </p>
+          <ul>
+            <li>имя (и при желании отчество);</li>
+            <li>контактный номер телефона и/или адрес электронной почты;</li>
+            <li>выбранное направление, услуга, специалист и предпочтительный интервал визита;</li>
+            <li>текст организационного комментария.</li>
+          </ul>
+          <p>
+            Мы просим не указывать в открытых веб-формах подробный медицинский анамнез, диагнозы и
+            результаты обследований: все медицинские сведения обсуждаются конфиденциально на очном
+            приёме у врача.
+          </p>
 
-        <h2>4. Контактные реквизиты проекта</h2>
-        <p>
-          Адрес в рамках концепта: {siteConfig.contacts.addressLine}.<br />
-          Электронная почта: <a href={siteConfig.contacts.emailHref}>{siteConfig.contacts.email}</a>.<br />
-          Телефон: <a href={siteConfig.contacts.phoneHref}>{siteConfig.contacts.phoneFormatted}</a>.
-        </p>
+          <h2 id="sec-3">3. Цели обработки персональных данных</h2>
+          <ul>
+            <li>обратная связь с Пользователем для подтверждения или переноса очного приёма;</li>
+            <li>ответы на организационные запросы о работе клиники и стоимости услуг;</li>
+            <li>исполнение требований применимого законодательства Российской Федерации.</li>
+          </ul>
+
+          <h2 id="sec-4">4. Порядок обработки и защита сведений</h2>
+          <p>
+            При отсутствии подключённого серверного приёмника заявок в статической версии сайта
+            введённые данные обрабатываются исключительно локально в браузере Пользователя для
+            формирования текстовой сводки визита и не передаются на внешние серверы без явного
+            действия Пользователя.
+          </p>
+          <p>
+            Клиника не передаёт персональные данные третьим лицам в рекламных или маркетинговых
+            целях и не подключает сторонние рекламные трекеры.
+          </p>
+
+          <h2 id="sec-5">5. Технические файлы и локальное хранилище</h2>
+          <p>
+            Сайт использует локальное хранилище браузера (<code>localStorage</code>) исключительно для
+            запоминания факта закрытия информационного уведомления о файлах cookie. Никакие
+            межсайтовые идентификаторы профилирования не создаются.
+          </p>
+
+          <h2 id="sec-6">6. Права Пользователя и контакты</h2>
+          <p>
+            Пользователь вправе запросить уточнение, блокирование или удаление своих контактных
+            данных, а также отозвать согласие на их обработку, направив письменный запрос на адрес{' '}
+            <a href={siteConfig.contacts.emailHref}>{siteConfig.contacts.email}</a> или обратившись
+            лично в клинику по адресу: {siteConfig.contacts.addressLine}.
+          </p>
+        </div>
       </div>
     </div>
   </section>
-
-  <BookingBand />
 </BaseLayout>
 
 <style>
   .legal-head {
-    margin-bottom: 2.25rem;
+    padding-bottom: 2rem;
+    margin-bottom: 2.75rem;
+    border-bottom: 1px solid var(--hairline-strong);
+  }
+
+  .legal-meta {
+    margin: 1rem 0 0;
+    font-size: 0.88rem;
+    color: var(--ink-muted);
+  }
+
+  .legal-layout {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: clamp(2.5rem, 5vw, 4.75rem);
+    align-items: start;
+  }
+
+  .legal-toc {
+    position: sticky;
+    top: calc(var(--header-height) + 24px);
+  }
+
+  .legal-toc__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--hairline-strong);
+  }
+
+  .legal-toc__list li {
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .legal-toc__list a {
+    display: flex;
+    align-items: baseline;
+    gap: 0.65rem;
+    padding-block: 0.8rem;
+    font-size: 0.86rem;
+    color: var(--ink-secondary);
+    text-decoration: none;
+  }
+
+  .legal-toc__list a:hover {
+    color: var(--olive);
+  }
+
+  .legal-toc__list a span {
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    color: var(--olive);
+  }
+
+  .legal-prose :global(h2) {
+    scroll-margin-top: calc(var(--header-height) + 28px);
+  }
+
+  @media (max-width: 900px) {
+    .legal-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .legal-toc {
+      position: static;
+    }
   }
 </style>

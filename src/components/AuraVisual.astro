@@ -8,7 +8,7 @@ interface Props {
   monogram?: string;
   codeLabel?: string;
   caption?: string;
-  aspect?: 'portrait' | 'landscape' | 'wide' | 'square';
+  aspect?: 'portrait' | 'landscape' | 'wide' | 'square' | 'tall';
   sizes?: string;
   priority?: boolean;
   transitionName?: string;
@@ -18,15 +18,14 @@ interface Props {
 
 const {
   photoKey,
-  auraPreset = 'peach-mint',
   monogram,
   codeLabel,
   caption,
   aspect = 'landscape',
-  sizes = '(max-width: 768px) 92vw, 480px',
+  sizes = '(max-width: 768px) 92vw, 520px',
   priority = false,
   transitionName,
-  constrainNative = true,
+  constrainNative = false,
   class: extraClass = '',
 } = Astro.props;
 
@@ -38,8 +37,7 @@ const maxStyle =
 ---
 
 <div
-  class:list={['media-frame', 'aura-visual', `aura-visual--${aspect}`, extraClass]}
-  data-aura={auraPreset}
+  class:list={['media-frame', 'editorial-visual', `editorial-visual--${aspect}`, extraClass]}
   style={maxStyle}
   transition:name={transitionName}
 >
@@ -47,46 +45,29 @@ const maxStyle =
     asset ? (
       <ClinicPhoto photoKey={asset.key} sizes={sizes} priority={priority} />
     ) : (
-      <div class="aura-plate">
-        <div class="aura-plate__inner" aria-hidden="true">
-          <svg class="aura-plate__rings" viewBox="0 0 400 400" fill="none">
-            <circle
-              cx="200"
-              cy="200"
-              r="142"
-              stroke="currentColor"
-              stroke-opacity="0.12"
-              stroke-width="1"
-            />
-            <ellipse
-              cx="200"
-              cy="200"
-              rx="172"
-              ry="108"
-              transform="rotate(-24 200 200)"
-              stroke="currentColor"
-              stroke-opacity="0.1"
-              stroke-width="1"
-            />
-            <circle
-              cx="200"
-              cy="200"
-              r="76"
-              stroke="currentColor"
-              stroke-opacity="0.14"
-              stroke-width="1"
-            />
-          </svg>
+      <div class="monograph-plate">
+        <div class="monograph-plate__inner" aria-hidden="true">
+          <div class="monograph-plate__top">
+            <span class="monograph-plate__mark">AURA MED</span>
+            {codeLabel && <span class="monograph-plate__code tabular">{codeLabel}</span>}
+          </div>
 
-          {codeLabel && <span class="aura-plate__code tabular">{codeLabel}</span>}
+          <div class="monograph-plate__center">
+            {monogram ? (
+              <span class="monograph-plate__monogram">{monogram}</span>
+            ) : (
+              <span class="monograph-plate__emblem">AM</span>
+            )}
+          </div>
 
-          {monogram ? (
-            <span class="aura-plate__monogram">{monogram}</span>
-          ) : (
-            <span class="aura-plate__orb" />
-          )}
-
-          {caption && <span class="aura-plate__caption">{caption}</span>}
+          <div class="monograph-plate__bottom">
+            <span class="monograph-plate__rule" />
+            {caption ? (
+              <span class="monograph-plate__caption">{caption}</span>
+            ) : (
+              <span class="monograph-plate__caption">Камерная медицинская практика</span>
+            )}
+          </div>
         </div>
       </div>
     )
@@ -94,99 +75,119 @@ const maxStyle =
 </div>
 
 <style>
-  .aura-visual {
+  .editorial-visual {
     width: 100%;
+    background-color: var(--bg-sand);
   }
 
-  .aura-visual--portrait {
-    aspect-ratio: 5 / 6;
+  .editorial-visual--portrait {
+    aspect-ratio: 4 / 5;
   }
 
-  .aura-visual--landscape {
+  .editorial-visual--tall {
+    aspect-ratio: 3 / 4;
+  }
+
+  .editorial-visual--landscape {
     aspect-ratio: 6 / 5;
   }
 
-  .aura-visual--wide {
+  .editorial-visual--wide {
     aspect-ratio: 16 / 10;
   }
 
-  .aura-visual--square {
+  .editorial-visual--square {
     aspect-ratio: 1 / 1;
   }
 
-  .aura-plate {
+  .monograph-plate {
     width: 100%;
     height: 100%;
-    background: var(--aura-bg);
-    color: var(--teal);
-    position: relative;
-    overflow: hidden;
+    padding: clamp(0.65rem, 1.5vw, 1rem);
+    background-color: var(--bg-sand);
+    color: var(--ink);
   }
 
-  .aura-plate__inner {
+  .monograph-plate__inner {
     width: 100%;
     height: 100%;
-    padding: 1.5rem;
+    border: 1px solid rgba(25, 24, 22, 0.14);
+    padding: clamp(0.85rem, 2vw, 1.35rem);
     display: flex;
     flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    background-color: rgba(250, 248, 243, 0.42);
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .monograph-plate__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.66rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-subtle);
+  }
+
+  .monograph-plate__code {
+    color: var(--olive);
+  }
+
+  .monograph-plate__center {
+    display: flex;
     align-items: center;
     justify-content: center;
-    position: relative;
-    transition: transform 700ms var(--ease-out);
+    margin-block: auto;
+    padding-block: 0.5rem;
   }
 
-  .aura-plate__rings {
-    position: absolute;
-    inset: 4%;
-    width: 92%;
-    height: 92%;
-    color: var(--teal);
-    pointer-events: none;
-  }
-
-  .aura-plate__code {
-    position: absolute;
-    top: 1.25rem;
-    left: 1.35rem;
-    font-size: 0.76rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--ink-muted);
-  }
-
-  .aura-plate__monogram {
+  .monograph-plate__monogram,
+  .monograph-plate__emblem {
     font-family: var(--font-display);
-    font-size: clamp(2.8rem, 4.5vw, 4.1rem);
+    font-size: clamp(2.5rem, 4.4vw, 3.85rem);
     font-weight: 400;
+    font-style: italic;
     letter-spacing: 0.04em;
-    color: var(--teal);
+    color: var(--olive);
     line-height: 1;
-    position: relative;
-    z-index: 1;
   }
 
-  .aura-plate__orb {
-    width: 78px;
-    height: 78px;
-    border-radius: 50%;
-    border: 1px solid rgba(15, 76, 74, 0.22);
-    background: radial-gradient(
-      circle at 35% 35%,
-      rgba(255, 253, 250, 0.9) 0%,
-      rgba(255, 253, 250, 0.15) 72%
-    );
-    position: relative;
-    z-index: 1;
+  .monograph-plate__bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
   }
 
-  .aura-plate__caption {
-    position: absolute;
-    bottom: 1.2rem;
-    left: 1.35rem;
-    right: 1.35rem;
-    font-size: 0.78rem;
-    color: var(--ink-secondary);
-    letter-spacing: 0.02em;
+  .monograph-plate__rule {
+    display: block;
+    width: 28px;
+    height: 1px;
+    background-color: var(--bronze);
+    opacity: 0.65;
+  }
+
+  .monograph-plate__caption {
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+    letter-spacing: 0.04em;
     line-height: 1.35;
+  }
+
+  /* Compact treatment when rendered as small avatar */
+  .editorial-visual--square .monograph-plate {
+    padding: 0.3rem;
+  }
+
+  .editorial-visual--square .monograph-plate__inner {
+    padding: 0.45rem;
+    justify-content: center;
+  }
+
+  .editorial-visual--square .monograph-plate__top,
+  .editorial-visual--square .monograph-plate__bottom {
+    display: none;
   }
 </style>

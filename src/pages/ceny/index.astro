@@ -9,9 +9,9 @@ import { formatPriceFrom, typograf } from '../../utils/format';
 const { directions, prices, services } = await getSiteData();
 const serviceMap = new Map(services.map((s) => [s.id, s]));
 
-// Group prices by groupTitle preserving order
 const groupNames = Array.from(new Set(prices.map((p) => p.data.groupTitle)));
-const groupedPrices = groupNames.map((groupTitle) => ({
+const groupedPrices = groupNames.map((groupTitle, idx) => ({
+  id: `tariff-group-${idx + 1}`,
   groupTitle,
   items: prices.filter((p) => p.data.groupTitle === groupTitle),
 }));
@@ -29,21 +29,21 @@ const groupedPrices = groupNames.map((groupTitle) => ({
         <div>
           <p class="eyebrow">Открытый прейскурант · {prices.length} позиций</p>
           <h1 id="prices-heading" class="heading-1">
-            Стоимость <em>консультаций и процедур</em>
+            Стоимость консультаций и процедур
           </h1>
         </div>
         <p class="lead">
           {
             typograf(
-              'Ориентировочная стоимость указана в рублях. Точный объём процедур или диагностического блока согласуется с вами до начала приёма.'
+              'Ориентировочная стоимость указана в рублях. Точный объём процедур или диагностического блока всегда согласуется с пациентом до начала приёма.'
             )
           }
         </p>
       </div>
 
-      <!-- Controls -->
-      <section class="prices-controls" aria-label="Поиск и фильтрация по прайсу">
-        <div class="prices-controls__search">
+      <!-- Architectural Tariff Filter Toolbar -->
+      <section class="tariff-toolbar" aria-label="Поиск и фильтрация по прайсу">
+        <div class="tariff-toolbar__search">
           <label for="price-live-search" class="sr-only">
             Поиск по названию услуги или коду позиции
           </label>
@@ -51,16 +51,16 @@ const groupedPrices = groupNames.map((groupTitle) => ({
             id="price-live-search"
             type="search"
             class="field__input"
-            placeholder="Поиск по названию или коду (например: ЭКГ, дерматоскопия, АК-01)…"
+            placeholder="Поиск по названию или коду (ЭКГ, дерматоскопия, АК-01)…"
             autocomplete="off"
             data-price-search
           />
         </div>
 
-        <div class="prices-controls__pills" role="group" aria-label="Фильтр по направлению">
+        <div class="tariff-toolbar__tabs" role="group" aria-label="Фильтр по направлению">
           <button
             type="button"
-            class="price-pill is-active"
+            class="tariff-tab is-active"
             aria-pressed="true"
             data-price-dir="all"
           >
@@ -70,7 +70,7 @@ const groupedPrices = groupNames.map((groupTitle) => ({
             directions.map((dir) => (
               <button
                 type="button"
-                class="price-pill"
+                class="tariff-tab"
                 aria-pressed="false"
                 data-price-dir={dir.id}
               >
@@ -81,25 +81,46 @@ const groupedPrices = groupNames.map((groupTitle) => ({
         </div>
       </section>
 
-      <p class="prices-count tabular" aria-live="polite" data-price-count>
-        Показано позиций: {prices.length} из {prices.length}
-      </p>
+      <div class="prices-meta-bar">
+        <p class="prices-count tabular" aria-live="polite" data-price-count>
+          Показано позиций: {prices.length} из {prices.length}
+        </p>
 
-      <!-- Grouped tables -->
+        <nav class="prices-jumps" aria-label="Быстрый переход к разделам прейскуранта">
+          {
+            groupedPrices.map((grp, idx) => (
+              <a href={`#${grp.id}`} class="prices-jumps__link">
+                <span class="tabular">0{idx + 1}</span>
+                <span>{grp.groupTitle}</span>
+              </a>
+            ))
+          }
+        </nav>
+      </div>
+
+      <!-- Grouped Tariff Ledgers -->
       <div class="prices-groups">
         {
-          groupedPrices.map((group) => (
-            <section class="price-group" data-price-group aria-label={group.groupTitle}>
-              <h2 class="heading-3 price-group__title">{group.groupTitle}</h2>
+          groupedPrices.map((group, gIdx) => (
+            <section
+              id={group.id}
+              class="price-group"
+              data-price-group
+              aria-label={group.groupTitle}
+            >
+              <div class="price-group__header">
+                <span class="folio-num">Раздел 0{gIdx + 1}</span>
+                <h2 class="heading-2 price-group__title">{group.groupTitle}</h2>
+              </div>
 
-              <div class="price-table-wrap">
+              <div class="price-ledger-wrap">
                 <table class="price-table">
                   <caption class="sr-only">{group.groupTitle}</caption>
                   <thead>
                     <tr>
                       <th scope="col" class="price-table__col-code">Код</th>
-                      <th scope="col">Наименование услуги</th>
-                      <th scope="col" class="price-table__col-dur">Время</th>
+                      <th scope="col">Наименование позиции</th>
+                      <th scope="col" class="price-table__col-dur">Длительность</th>
                       <th scope="col" class="price-table__col-val">Стоимость</th>
                       <th scope="col" class="price-table__col-act">Запись</th>
                     </tr>
@@ -145,7 +166,7 @@ const groupedPrices = groupNames.map((groupTitle) => ({
                               })}
                               class="price-row__book"
                             >
-                              Записаться
+                              Запись →
                             </a>
                           </td>
                         </tr>
@@ -160,14 +181,15 @@ const groupedPrices = groupNames.map((groupTitle) => ({
       </div>
 
       <div class="prices-empty" data-price-empty hidden>
-        <p>По вашему запросу позиций в прайс-листе не найдено.</p>
+        <p>По вашему запросу позиций в прейскуранте не найдено.</p>
         <button type="button" class="btn btn--outline btn--sm" data-price-reset>
-          Показать весь прайс-лист
+          Показать весь прейскурант
         </button>
       </div>
 
       <p class="medical-notice prices-disclaimer">
-        Информация на странице не является публичной офертой. {siteConfig.brand.contraindications}.
+        Сведения на странице носят информационный характер и не являются публичной офертой.{' '}
+        {siteConfig.brand.contraindications}.
       </p>
     </div>
 
@@ -180,59 +202,108 @@ const groupedPrices = groupNames.map((groupTitle) => ({
 <style>
   .prices-page__head {
     display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.95fr);
     gap: 2rem;
     align-items: end;
-    margin-bottom: 2.25rem;
+    padding-bottom: 2.25rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--hairline-strong);
   }
 
-  .prices-controls {
+  .tariff-toolbar {
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) auto;
     gap: 1rem;
     align-items: center;
-    padding: 1.15rem;
-    border-radius: var(--radius-card);
-    background-color: var(--bg-surface);
+    padding: 1.15rem 1.35rem;
+    background-color: var(--bg-paper);
     border: 1px solid var(--hairline-strong);
-    margin-bottom: 1rem;
+    margin-bottom: 1.25rem;
   }
 
-  .prices-controls__pills {
+  .tariff-toolbar__tabs {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.45rem;
   }
 
-  .price-pill {
+  .tariff-tab {
     padding: 0.6rem 1.05rem;
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-xs);
     border: 1px solid var(--hairline-strong);
-    background-color: var(--bg-canvas);
-    font-size: 0.87rem;
+    background-color: transparent;
+    font-size: 0.74rem;
     font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-secondary);
     cursor: pointer;
     transition:
       background-color var(--dur-fast) var(--ease-out),
-      color var(--dur-fast) var(--ease-out);
+      color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out);
   }
 
-  .price-pill.is-active {
-    background-color: var(--teal);
-    border-color: var(--teal);
-    color: var(--bg-surface);
+  .tariff-tab:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .tariff-tab.is-active {
+    background-color: var(--olive);
+    border-color: var(--olive);
+    color: var(--on-dark);
+  }
+
+  .prices-meta-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem 1.5rem;
+    margin-bottom: 2.75rem;
   }
 
   .prices-count {
-    margin: 0 0 2rem;
-    font-size: 0.85rem;
+    margin: 0;
+    font-size: 0.76rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
     color: var(--ink-muted);
+  }
+
+  .prices-jumps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 1.15rem;
+  }
+
+  .prices-jumps__link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    font-size: 0.8rem;
+    color: var(--ink-secondary);
+    text-decoration: none;
+  }
+
+  .prices-jumps__link span:first-child {
+    font-size: 0.7rem;
+    color: var(--olive);
+  }
+
+  .prices-jumps__link:hover {
+    color: var(--olive);
   }
 
   .prices-groups {
     display: flex;
     flex-direction: column;
-    gap: 2.75rem;
+    gap: 3.5rem;
+  }
+
+  .price-group {
+    scroll-margin-top: calc(var(--header-height) + 28px);
   }
 
   .price-group[hidden],
@@ -241,15 +312,16 @@ const groupedPrices = groupNames.map((groupTitle) => ({
     display: none;
   }
 
-  .price-group__title {
-    margin-bottom: 1rem;
+  .price-group__header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-bottom: 1.15rem;
   }
 
-  .price-table-wrap {
-    background-color: var(--bg-surface);
-    border: 1px solid var(--hairline);
-    border-radius: var(--radius-card);
-    overflow: hidden;
+  .price-ledger-wrap {
+    background-color: var(--bg-paper);
+    border-block: 1px solid var(--hairline-strong);
   }
 
   .price-table {
@@ -259,18 +331,18 @@ const groupedPrices = groupNames.map((groupTitle) => ({
   }
 
   .price-table thead th {
-    padding: 0.95rem 1.2rem;
-    font-size: 0.76rem;
-    font-weight: 600;
-    letter-spacing: 0.09em;
+    padding: 0.9rem 1.1rem;
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
     text-transform: uppercase;
     color: var(--ink-muted);
     border-bottom: 1px solid var(--hairline-strong);
-    background-color: var(--bg-sage-soft);
+    background-color: var(--bg-sand);
   }
 
   .price-table tbody td {
-    padding: 1rem 1.2rem;
+    padding: 1.05rem 1.1rem;
     border-bottom: 1px solid var(--hairline);
     vertical-align: middle;
   }
@@ -284,81 +356,81 @@ const groupedPrices = groupNames.map((groupTitle) => ({
   }
 
   .price-row:hover {
-    background-color: rgba(221, 232, 226, 0.32);
+    background-color: rgba(234, 227, 213, 0.42);
   }
 
   .price-table__col-code,
   .price-row__code {
-    width: 86px;
-    font-size: 0.82rem;
-    color: var(--ink-muted);
+    width: 92px;
+    font-size: 0.78rem;
+    color: var(--olive);
     white-space: nowrap;
   }
 
   .price-row__link {
-    font-weight: 500;
+    font-weight: 450;
     text-decoration: none;
+    border-bottom: 1px solid rgba(25, 24, 22, 0.2);
+    padding-bottom: 0.08rem;
   }
 
   .price-row__link:hover {
-    text-decoration: underline;
+    border-bottom-color: var(--olive);
   }
 
   .price-table__col-dur,
   .price-row__dur {
-    width: 115px;
-    font-size: 0.88rem;
+    width: 130px;
+    font-size: 0.86rem;
     color: var(--ink-muted);
     white-space: nowrap;
   }
 
   .price-table__col-val,
   .price-row__val {
-    width: 150px;
+    width: 155px;
     font-family: var(--font-display);
-    font-size: 1.32rem;
-    font-weight: 600;
+    font-size: 1.4rem;
+    font-weight: 500;
+    color: var(--ink);
     white-space: nowrap;
   }
 
   .price-table__col-act,
   .price-row__act {
-    width: 120px;
+    width: 112px;
     text-align: right;
     white-space: nowrap;
   }
 
   .price-row__book {
-    font-size: 0.85rem;
+    font-size: 0.74rem;
     font-weight: 500;
-    color: var(--teal);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--olive);
     text-decoration: none;
   }
 
-  .price-row__book:hover {
-    text-decoration: underline;
-  }
-
   .prices-empty {
-    padding: 2.5rem;
+    padding: 3rem 1.5rem;
     text-align: center;
-    background-color: var(--bg-surface);
-    border-radius: var(--radius-card);
-    border: 1px solid var(--hairline);
+    background-color: var(--bg-paper);
+    border: 1px solid var(--hairline-strong);
   }
 
   .prices-disclaimer {
-    margin-top: 2.5rem;
+    margin-top: 2.75rem;
   }
 
-  /* Responsive mobile cards instead of horizontal table scroll! */
   @media (max-width: 960px) {
     .prices-page__head,
-    .prices-controls {
+    .tariff-toolbar {
       grid-template-columns: 1fr;
     }
   }
 
+  /* Dedicated mobile tariff ledger layout (zero horizontal overflow) */
   @media (max-width: 760px) {
     .price-table thead {
       position: absolute;
@@ -369,36 +441,52 @@ const groupedPrices = groupNames.map((groupTitle) => ({
     }
 
     .price-table,
-    .price-table tbody,
-    .price-table tr,
-    .price-table td {
+    .price-table tbody {
       display: block;
       width: 100%;
     }
 
     .price-row {
-      padding: 1rem 1.1rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.25rem 1rem;
+      padding: 1.1rem 1rem;
       border-bottom: 1px solid var(--hairline);
     }
 
     .price-table tbody td {
-      padding: 0.2rem 0;
+      padding: 0;
       border-bottom: 0;
       width: auto;
       text-align: left;
     }
 
+    .price-row__code {
+      grid-column: 1;
+      font-size: 0.72rem;
+    }
+
+    .price-row__dur {
+      grid-column: 2;
+      text-align: right !important;
+      font-size: 0.78rem;
+    }
+
     .price-row__title {
+      grid-column: 1 / -1;
       font-size: 0.98rem;
-      margin-block: 0.25rem;
+      margin-block: 0.3rem 0.5rem;
     }
 
     .price-row__val {
-      margin-top: 0.35rem;
+      grid-column: 1;
+      align-self: center;
     }
 
     .price-row__act {
-      margin-top: 0.4rem;
+      grid-column: 2;
+      align-self: center;
+      text-align: right !important;
     }
   }
 </style>

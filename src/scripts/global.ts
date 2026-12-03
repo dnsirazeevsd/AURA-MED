@@ -349,40 +349,6 @@ function initScrollRevealsAndProgress() {
   }
 }
 
-function initHeroCursorAura() {
-  const hero = document.querySelector<HTMLElement>('[data-hero-aura-stage]');
-  const follower = document.querySelector<HTMLElement>('[data-hero-aura-follow]');
-  if (!hero || !follower) return;
-
-  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!finePointer || reducedMotion) return;
-
-  let targetX = 0;
-  let targetY = 0;
-  let rafId = 0;
-
-  const apply = () => {
-    rafId = 0;
-    follower.style.transform = `translate3d(${targetX.toFixed(1)}px, ${targetY.toFixed(1)}px, 0)`;
-  };
-
-  hero.addEventListener(
-    'pointermove',
-    (e: PointerEvent) => {
-      const rect = hero.getBoundingClientRect();
-      const relX = (e.clientX - rect.left) / rect.width - 0.5;
-      const relY = (e.clientY - rect.top) / rect.height - 0.5;
-      targetX = relX * 38;
-      targetY = relY * 28;
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(apply);
-      }
-    },
-    { passive: true }
-  );
-}
-
 function initCookieBanner() {
   const banner = document.querySelector<HTMLElement>('#cookie-banner');
   if (!banner) return;
@@ -413,7 +379,6 @@ function bootGlobal() {
   initHeaderAndMenus();
   initSearchOverlay();
   initScrollRevealsAndProgress();
-  initHeroCursorAura();
   initCookieBanner();
 }
 

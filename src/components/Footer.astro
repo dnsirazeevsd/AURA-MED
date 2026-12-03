@@ -1,32 +1,93 @@
 ---
 import { siteConfig, withBase } from '../config/site';
 import { bookingUrl, categoryUrl, getSiteData } from '../utils/data';
+import { typograf } from '../utils/format';
 
 const { categories, footerClinicNav, footerPatientsNav } = await getSiteData();
 ---
 
 <footer class="site-footer">
   <div class="container">
-    <div class="site-footer__top">
-      <div class="site-footer__identity">
+    <!-- Monumental editorial masthead row -->
+    <div class="site-footer__masthead">
+      <div class="site-footer__brand-block">
         <a href={withBase('/')} class="site-footer__brand">
           {siteConfig.brand.name}
         </a>
-        <p class="site-footer__subtitle">{siteConfig.brand.subtitle}</p>
-        <div class="site-footer__contacts">
+        <p class="site-footer__subtitle">{typograf(siteConfig.brand.subtitle)}</p>
+      </div>
+
+      <div class="site-footer__concierge">
+        <div class="site-footer__desk">
+          <span class="site-footer__desk-label">Служба записи · {siteConfig.hours.display}</span>
           <a href={siteConfig.contacts.phoneHref} class="site-footer__phone tabular">
             {siteConfig.contacts.phoneFormatted}
           </a>
-          <a href={siteConfig.contacts.emailHref} class="site-footer__email">
-            {siteConfig.contacts.email}
-          </a>
-          <p class="site-footer__address">{siteConfig.contacts.addressLine}</p>
-          <p class="site-footer__hours">{siteConfig.hours.display}</p>
         </div>
-        <div class="site-footer__cta-row">
-          <a href={bookingUrl()} class="btn btn--primary btn--sm" data-header-booking>
-            Записаться на приём
-          </a>
+        <a href={bookingUrl()} class="btn btn--light" data-header-booking>
+          Записаться на приём
+        </a>
+      </div>
+    </div>
+
+    <!-- 4-column architectural directory -->
+    <div class="site-footer__directory">
+      <div class="site-footer__col">
+        <h2 class="site-footer__heading">
+          <span class="site-footer__roman">I.</span> Направления
+        </h2>
+        <ul>
+          <li><a href={withBase('/uslugi/')}>Полный каталог услуг</a></li>
+          {
+            categories.map((cat) => (
+              <li>
+                <a href={categoryUrl(cat.id)}>{cat.data.title}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="site-footer__col">
+        <h2 class="site-footer__heading">
+          <span class="site-footer__roman">II.</span> О практике
+        </h2>
+        <ul>
+          {
+            footerClinicNav.map((item) => (
+              <li>
+                <a href={withBase(item.href)}>{item.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="site-footer__col">
+        <h2 class="site-footer__heading">
+          <span class="site-footer__roman">III.</span> Пациентам
+        </h2>
+        <ul>
+          {
+            footerPatientsNav.map((item) => (
+              <li>
+                <a href={withBase(item.href)}>{item.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="site-footer__col site-footer__col--coords">
+        <h2 class="site-footer__heading">
+          <span class="site-footer__roman">IV.</span> Адрес и визит
+        </h2>
+        <p class="site-footer__coord-line">{siteConfig.contacts.addressLine}</p>
+        <p class="site-footer__coord-note">{typograf(siteConfig.contacts.entranceNote)}</p>
+        <a href={siteConfig.contacts.emailHref} class="site-footer__email">
+          {siteConfig.contacts.email}
+        </a>
+        <div class="site-footer__socials">
           {
             siteConfig.socials.map((soc) => (
               <a
@@ -35,169 +96,142 @@ const { categories, footerClinicNav, footerPatientsNav } = await getSiteData();
                 rel="noopener noreferrer"
                 aria-label={soc.label}
               >
-                {soc.shortLabel}
+                {soc.shortLabel} ↗
               </a>
             ))
           }
         </div>
       </div>
-
-      <div class="site-footer__columns">
-        <div class="site-footer__col">
-          <h2 class="site-footer__heading">Направления</h2>
-          <ul>
-            <li><a href={withBase('/uslugi/')}>Все услуги клиники</a></li>
-            {
-              categories.map((cat) => (
-                <li>
-                  <a href={categoryUrl(cat.id)}>{cat.data.title}</a>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-
-        <div class="site-footer__col">
-          <h2 class="site-footer__heading">Клиника</h2>
-          <ul>
-            {
-              footerClinicNav.map((item) => (
-                <li>
-                  <a href={withBase(item.href)}>{item.label}</a>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-
-        <div class="site-footer__col">
-          <h2 class="site-footer__heading">Пациентам</h2>
-          <ul>
-            {
-              footerPatientsNav.map((item) => (
-                <li>
-                  <a href={withBase(item.href)}>{item.label}</a>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-      </div>
     </div>
 
-    <p class="site-footer__contraindications medical-notice">
-      {siteConfig.brand.contraindications}
-    </p>
+    <!-- Mandatory medical contraindications colophon -->
+    <div class="site-footer__notice-band">
+      <p class="site-footer__contraindications">
+        {siteConfig.brand.contraindications}
+      </p>
+    </div>
 
+    <!-- Legal & concept colophon -->
     <div class="site-footer__bottom">
       <p class="site-footer__concept">{siteConfig.brand.conceptNotice}</p>
-      <a href={withBase('/politika-konfidencialnosti/')} class="site-footer__legal-link">
-        Политика конфиденциальности
-      </a>
+      <div class="site-footer__legal">
+        <span>{siteConfig.contacts.city}</span>
+        <span aria-hidden="true">·</span>
+        <a href={withBase('/politika-konfidencialnosti/')} class="site-footer__legal-link">
+          Политика конфиденциальности
+        </a>
+      </div>
     </div>
   </div>
 </footer>
 
 <style>
   .site-footer {
-    background-color: var(--bg-surface);
-    border-top: 1px solid var(--hairline-strong);
-    padding-block: clamp(3.25rem, 6vw, 5rem) 2.25rem;
+    background-color: var(--bg-olive-deep);
+    color: var(--on-dark);
+    padding-block: clamp(3.75rem, 7vw, 6rem) 2.5rem;
     margin-top: auto;
   }
 
-  .site-footer__top {
-    display: grid;
-    grid-template-columns: minmax(260px, 1.15fr) minmax(0, 2fr);
-    gap: clamp(2.25rem, 5vw, 4.5rem);
-    padding-bottom: 2.5rem;
-    border-bottom: 1px solid var(--hairline);
+  .site-footer__masthead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem 3rem;
+    padding-bottom: clamp(2.25rem, 4.5vw, 3.5rem);
+    border-bottom: 1px solid var(--hairline-on-dark);
   }
 
   .site-footer__brand {
     display: inline-block;
     font-family: var(--font-display);
-    font-size: 1.75rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
+    font-size: clamp(2rem, 3.6vw, 3.1rem);
+    font-weight: 400;
+    letter-spacing: 0.18em;
+    line-height: 1;
     text-decoration: none;
-    color: var(--ink);
-    margin-bottom: 0.45rem;
+    color: var(--on-dark);
+    margin-bottom: 0.65rem;
+  }
+
+  .site-footer__brand:hover {
+    color: var(--on-dark);
+    opacity: 0.88;
   }
 
   .site-footer__subtitle {
-    margin: 0 0 1.4rem;
-    font-size: 0.92rem;
-    color: var(--ink-muted);
-    max-width: 34ch;
+    margin: 0;
+    font-size: 0.94rem;
+    color: var(--on-dark-muted);
+    max-width: 40ch;
   }
 
-  .site-footer__contacts {
+  .site-footer__concierge {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.5rem 2.25rem;
+  }
+
+  .site-footer__desk {
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
-    margin-bottom: 1.4rem;
+    gap: 0.2rem;
+  }
+
+  .site-footer__desk-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--on-dark-subtle);
   }
 
   .site-footer__phone {
     font-family: var(--font-display);
-    font-size: 1.55rem;
+    font-size: clamp(1.55rem, 2.2vw, 2rem);
+    line-height: 1.1;
     text-decoration: none;
-    color: var(--ink);
+    color: var(--on-dark);
   }
 
-  .site-footer__email {
-    font-size: 0.92rem;
-    color: var(--teal);
-    text-decoration: none;
+  .site-footer__phone:hover {
+    color: #c8d1c2;
   }
 
-  .site-footer__email:hover {
-    text-decoration: underline;
-  }
-
-  .site-footer__address,
-  .site-footer__hours {
-    margin: 0;
-    font-size: 0.88rem;
-    color: var(--ink-secondary);
-  }
-
-  .site-footer__cta-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.6rem;
-  }
-
-  .site-footer__social {
-    padding: 0.58rem 0.95rem;
-    border-radius: var(--radius-pill);
-    border: 1px solid var(--hairline-strong);
-    font-size: 0.84rem;
-    text-decoration: none;
-    color: var(--ink-secondary);
-  }
-
-  .site-footer__social:hover {
-    border-color: var(--teal);
-    color: var(--teal);
-  }
-
-  .site-footer__columns {
+  /* Directory grid */
+  .site-footer__directory {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 2rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2.25rem;
+    padding-block: clamp(2.5rem, 5vw, 3.75rem);
+    border-bottom: 1px solid var(--hairline-on-dark);
+  }
+
+  .site-footer__col + .site-footer__col {
+    padding-left: 1.75rem;
+    border-left: 1px solid var(--hairline-on-dark);
   }
 
   .site-footer__heading {
     font-family: var(--font-sans);
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.11em;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--ink-muted);
-    margin: 0 0 1rem;
+    color: var(--on-dark-subtle);
+    margin: 0 0 1.25rem;
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+  }
+
+  .site-footer__roman {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 0.95rem;
+    letter-spacing: 0.04em;
+    color: #c8d1c2;
   }
 
   .site-footer__col ul {
@@ -206,61 +240,131 @@ const { categories, footerClinicNav, footerPatientsNav } = await getSiteData();
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
+    gap: 0.68rem;
   }
 
   .site-footer__col a {
-    font-size: 0.91rem;
+    font-size: 0.9rem;
     text-decoration: none;
-    color: var(--ink-secondary);
-    line-height: 1.4;
+    color: var(--on-dark-muted);
+    line-height: 1.42;
   }
 
   .site-footer__col a:hover {
-    color: var(--teal);
-    text-decoration: underline;
+    color: var(--on-dark);
+  }
+
+  .site-footer__coord-line {
+    margin: 0 0 0.55rem;
+    font-size: 0.92rem;
+    color: var(--on-dark);
+    line-height: 1.5;
+  }
+
+  .site-footer__coord-note {
+    margin: 0 0 1rem;
+    font-size: 0.82rem;
+    color: var(--on-dark-muted);
+    line-height: 1.5;
+  }
+
+  .site-footer__email {
+    display: inline-block;
+    font-size: 0.88rem;
+    color: var(--on-dark) !important;
+    border-bottom: 1px solid rgba(245, 241, 233, 0.3);
+    padding-bottom: 0.12rem;
+    margin-bottom: 1.15rem;
+  }
+
+  .site-footer__socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .site-footer__social {
+    padding: 0.42rem 0.78rem;
+    border: 1px solid var(--hairline-on-dark);
+    font-size: 0.74rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--on-dark-muted);
+    text-decoration: none;
+  }
+
+  .site-footer__social:hover {
+    border-color: var(--on-dark);
+    color: var(--on-dark);
+  }
+
+  .site-footer__notice-band {
+    padding-block: 1.4rem;
+    border-bottom: 1px solid var(--hairline-on-dark);
   }
 
   .site-footer__contraindications {
-    margin: 1.75rem 0;
-    padding-bottom: 1.5rem;
-    border-bottom: 1px solid var(--hairline);
+    margin: 0;
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--on-dark-subtle);
+    line-height: 1.6;
   }
 
   .site-footer__bottom {
+    padding-top: 1.5rem;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.85rem 1.5rem;
-    font-size: 0.84rem;
-    color: var(--ink-muted);
+    font-size: 0.8rem;
+    color: var(--on-dark-subtle);
   }
 
   .site-footer__concept {
     margin: 0;
   }
 
+  .site-footer__legal {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
   .site-footer__legal-link {
-    color: var(--ink-muted);
+    color: var(--on-dark-muted);
     text-decoration: none;
   }
 
   .site-footer__legal-link:hover {
-    color: var(--teal);
+    color: var(--on-dark);
     text-decoration: underline;
   }
 
-  @media (max-width: 980px) {
-    .site-footer__top {
-      grid-template-columns: 1fr;
+  @media (max-width: 1080px) {
+    .site-footer__directory {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2.25rem;
+    }
+
+    .site-footer__col + .site-footer__col {
+      padding-left: 0;
+      border-left: 0;
     }
   }
 
-  @media (max-width: 680px) {
-    .site-footer__columns {
+  @media (max-width: 640px) {
+    .site-footer__directory {
       grid-template-columns: 1fr;
-      gap: 1.65rem;
+      gap: 2rem;
+    }
+
+    .site-footer__concierge {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
     }
   }
 </style>
